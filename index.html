@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
+  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     if (window.tailwind) {
@@ -41,7 +41,7 @@
     /* Excel-förhandsvisning i Steg 4 */
     .excel-sheet-table {
       width: 100%;
-      min-width: 1020px;
+      min-width: 1040px;
       border-collapse: collapse;
       font-family: Calibri, 'Segoe UI', Arial, sans-serif;
       font-size: 13px;
@@ -71,8 +71,24 @@
       font-size: 12.5px;
     }
 
+    /* Färgkodning för samtliga 6 händelsetyper i Excel-mallen */
     .excel-prog {
       background-color: #fac090;
+      color: #0f172a;
+    }
+
+    .excel-pause {
+      background-color: #d9e1f2;
+      color: #0f172a;
+    }
+
+    .excel-film {
+      background-color: #f4cccc;
+      color: #0f172a;
+    }
+
+    .excel-interactivity {
+      background-color: #e2efda;
       color: #0f172a;
     }
 
@@ -103,7 +119,7 @@
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
   <!-- =======================================================================
-       TOPPHEADER & STEGFLIKAR
+       TOPPHEADER, UTKASTHANTERING & STEGFLIKAR
        ======================================================================= -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4">
@@ -113,25 +129,57 @@
             K
           </div>
           <div>
-            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-              Körschema Studio
-            </h1>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                Körschema Studio
+              </h1>
+              <span
+                id="autosave-status-pill"
+                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span id="autosave-status-text">Sparat i webbläsaren</span>
+              </span>
+            </div>
             <p class="text-xs sm:text-sm text-slate-600">
-              Planera sändning och exportera färdigt körschema till Excel
+              Planera sändning, spara utkast och exportera färdigt körschema till Excel
             </p>
           </div>
         </div>
 
-        <button
-          id="btn-clear-all"
-          type="button"
-          class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 hover:text-rose-600 hover:border-rose-300 transition-colors cursor-pointer"
-        >
-          Börja ny (rensa)
-        </button>
+        <!-- Knappar för att öppna/spara utkast som fil eller börja nytt -->
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            id="input-open-draft"
+            type="file"
+            accept=".json,application/json"
+            class="hidden"
+          />
+          <button
+            id="btn-open-draft"
+            type="button"
+            class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 hover:text-indigo-700 hover:border-indigo-300 transition-colors cursor-pointer"
+          >
+            Öppna utkast
+          </button>
+          <button
+            id="btn-save-draft"
+            type="button"
+            class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 hover:text-indigo-700 hover:border-indigo-300 transition-colors cursor-pointer"
+          >
+            Spara utkast
+          </button>
+          <button
+            id="btn-clear-all"
+            type="button"
+            class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 hover:text-rose-600 hover:border-rose-300 transition-colors cursor-pointer"
+          >
+            Börja ny (rensa)
+          </button>
+        </div>
       </div>
 
-      <!-- 4 klickbara stegflikar med rena stegnummer 1-4 (inga gröna bockar) -->
+      <!-- 4 klickbara stegflikar (inga gröna bockar, enbart nummer 1-4 och antal) -->
       <nav
         id="stepper-nav"
         aria-label="Steg i Körschema Studio"
@@ -144,6 +192,25 @@
        HUVUDINNEHÅLL
        ======================================================================= -->
   <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 pb-16 flex-1">
+    <!-- Återställningsbanner vid befintligt oavslutat utkast -->
+    <div
+      id="restore-info-bar"
+      class="hidden mb-5 px-4 py-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-xs sm:text-sm flex items-center justify-between gap-3"
+    >
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-indigo-600 shrink-0"></span>
+        <span class="font-medium">Oavslutat utkast återställt — fortsätt där du slutade.</span>
+      </div>
+      <button
+        id="btn-dismiss-restore"
+        type="button"
+        aria-label="Stäng meddelande"
+        class="px-2.5 py-1 rounded-lg text-xs font-semibold text-indigo-700 hover:bg-indigo-100 transition-colors cursor-pointer shrink-0"
+      >
+        Stäng ✕
+      </button>
+    </div>
+
     <div id="step-container"></div>
 
     <!-- Steg-navigering längst ner -->
@@ -153,7 +220,7 @@
         type="button"
         class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
       >
-        ← Föregående steg
+        ← Tillbaka
       </button>
 
       <span id="step-indicator-text" class="text-sm font-medium text-slate-600 tabular-nums">
@@ -165,7 +232,7 @@
         type="button"
         class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50 transition-colors shadow-xs cursor-pointer"
       >
-        Nästa steg →
+        Fortsätt →
       </button>
     </div>
   </main>
@@ -185,21 +252,22 @@
       type="button"
       class="hidden px-3 py-1 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold shrink-0 cursor-pointer"
     >
-      Ångra rensning
+      Ångra
     </button>
   </div>
 
   <!-- =======================================================================
-       APPLIKATIONSLOGIK (100% VANILLA JAVASCRIPT, INGEN RUNTIME TRANSPILERING)
+       APPLIKATIONSLOGIK (100% SJÄLVFÖRSÖRJANDE VANILLA JS)
        ======================================================================= -->
   <script>
     (function () {
       'use strict';
 
       // -----------------------------------------------------------------------
-      // 1. KONSTANTER & ASYNKRON LADDNING AV EXCELJS
+      // 1. KONSTANTER, HÄNDELSETYPER & EXCELJS-LADDARE
       // -----------------------------------------------------------------------
-      const STORAGE_KEY = 'korschema_studio_prod_v3';
+      const STORAGE_KEY = 'korschema_studio_prod_v5';
+      const FIXED_TEMPLATE_HEADER = 'Quickchannel körschema på 4F';
 
       const STEPS = [
         { id: 1, label: '1. Sändningsbrief' },
@@ -215,12 +283,87 @@
         'Nej',
       ];
 
-      const PRESENTATION_PRESETS = [
-        'Master PPT',
-        'PowerPoint',
-        'Menti',
-        'Video/klipp',
-      ];
+      // Konfigurerade händelsetyper (timed vs untimed + färgkodning för UI & Excel)
+      const EVENT_TYPE_META = {
+        program: {
+          label: 'Programpunkt',
+          pillLabel: 'Programpunkt',
+          timed: true,
+          defaultDuration: 10,
+          defaultTitle: 'Ny programpunkt',
+          materialPlaceholder: 'T.ex. Master PPT',
+          presets: ['Master PPT', 'PowerPoint', 'Menti', 'Video/klipp'],
+          cardClass: 'bg-amber-50 border-amber-300 text-amber-950',
+          pillClass: 'bg-amber-500 text-white',
+          timeBadgeClass: 'bg-white border-amber-300 text-amber-950',
+          excelClass: 'excel-prog',
+          excelArgb: 'FFFAC090',
+        },
+        pause: {
+          label: 'Paus',
+          pillLabel: 'Paus',
+          timed: true,
+          defaultDuration: 5,
+          defaultTitle: 'Paus',
+          materialPlaceholder: 'T.ex. Pausbild / musik',
+          presets: ['Pausbild', 'Pausbild + musik', 'Nedräkning'],
+          cardClass: 'bg-blue-50 border-blue-300 text-blue-950',
+          pillClass: 'bg-blue-600 text-white',
+          timeBadgeClass: 'bg-white border-blue-300 text-blue-950',
+          excelClass: 'excel-pause',
+          excelArgb: 'FFD9E1F2',
+        },
+        film: {
+          label: 'Film/Bumper',
+          pillLabel: 'Film/Bumper',
+          timed: true,
+          defaultDuration: 2,
+          defaultTitle: 'Film/Bumper',
+          materialPlaceholder: 'T.ex. Videofil / MP4',
+          presets: ['Vinjett / Bumper', 'Videofil (MP4)', 'Förinspelat inslag'],
+          cardClass: 'bg-red-50 border-red-300 text-red-950',
+          pillClass: 'bg-red-600 text-white',
+          timeBadgeClass: 'bg-white border-red-300 text-red-950',
+          excelClass: 'excel-film',
+          excelArgb: 'FFF4CCCC',
+        },
+        interactivity: {
+          label: 'Interaktivitet',
+          pillLabel: 'Interaktivitet',
+          timed: true,
+          defaultDuration: 3,
+          defaultTitle: 'Interaktivitet',
+          materialPlaceholder: 'T.ex. Menti / Omröstning',
+          presets: ['Menti', 'Omröstning', 'Chattfrågor'],
+          cardClass: 'bg-green-50 border-green-300 text-green-950',
+          pillClass: 'bg-green-600 text-white',
+          timeBadgeClass: 'bg-white border-green-300 text-green-950',
+          excelClass: 'excel-interactivity',
+          excelArgb: 'FFE2EFDA',
+        },
+        enter: {
+          label: 'Person går på',
+          pillLabel: 'Person på',
+          timed: false,
+          defaultDuration: 0,
+          defaultTitle: 'Person på',
+          cardClass: 'bg-emerald-50/70 border-emerald-300 border-dashed text-emerald-950',
+          pillClass: 'bg-emerald-600 text-white',
+          excelClass: 'excel-enter',
+          excelArgb: 'FFD8E4BC',
+        },
+        exit: {
+          label: 'Person går av',
+          pillLabel: 'Person av',
+          timed: false,
+          defaultDuration: 0,
+          defaultTitle: 'Person går av',
+          cardClass: 'bg-rose-50/70 border-rose-300 border-dashed text-rose-950',
+          pillClass: 'bg-rose-600 text-white',
+          excelClass: 'excel-exit',
+          excelArgb: 'FFE6B8B7',
+        },
+      };
 
       let excelJsPromise = null;
 
@@ -264,10 +407,8 @@
         return excelJsPromise;
       }
 
-      // Förladda ExcelJS i bakgrunden utan att blockera sidrendering
-      ensureExcelJS().catch(function () {
-        // Ignorera här; hanteras vid klick på exportknappen
-      });
+      // Förladda ExcelJS i bakgrunden
+      ensureExcelJS().catch(function () {});
 
       // -----------------------------------------------------------------------
       // 2. HJÄLPFUNKTIONER FÖR DATUM, TID & ESCAPING
@@ -279,6 +420,13 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
+      }
+
+      function formatClockNowHHMM(dateObj) {
+        const d = dateObj || new Date();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${hh}:${mm}`;
       }
 
       function getDefaultDateAndTimes() {
@@ -308,17 +456,19 @@
       function createFreshState() {
         const dt = getDefaultDateAndTimes();
         return {
+          step: 1,
+          autoTransitions: true,
+          updatedAt: new Date().toISOString(),
           brief: {
-            templateTitle: 'Quickchannel körschema på 4F',
             title: '',
             date: dt.date,
             startTime: dt.startTime,
             endTime: dt.endTime,
-            handler: '',
+            organizer: '',
             phone: '',
             email: '',
             chatEnabled: 'Ja',
-            recordingAvailable: 'Ja, 30 dagar',
+            recordingDuration: 'Ja, 30 dagar',
             description: '',
           },
           participants: [],
@@ -326,15 +476,126 @@
         };
       }
 
+      function normalizeLoadedState(rawObj) {
+        const fresh = createFreshState();
+        if (!rawObj || typeof rawObj !== 'object') return fresh;
+
+        const b = rawObj.brief && typeof rawObj.brief === 'object' ? rawObj.brief : {};
+        const normalizedBrief = {
+          title:
+            typeof b.title === 'string'
+              ? b.title
+              : typeof b.broadcastName === 'string'
+                ? b.broadcastName
+                : '',
+          date: typeof b.date === 'string' && b.date ? b.date : fresh.brief.date,
+          startTime: typeof b.startTime === 'string' && b.startTime ? b.startTime : fresh.brief.startTime,
+          endTime: typeof b.endTime === 'string' && b.endTime ? b.endTime : fresh.brief.endTime,
+          organizer:
+            typeof b.organizer === 'string'
+              ? b.organizer
+              : typeof b.handler === 'string'
+                ? b.handler
+                : '',
+          phone: typeof b.phone === 'string' ? b.phone : '',
+          email: typeof b.email === 'string' ? b.email : '',
+          chatEnabled: b.chatEnabled === 'Nej' ? 'Nej' : 'Ja',
+          recordingDuration:
+            typeof b.recordingDuration === 'string'
+              ? b.recordingDuration
+              : typeof b.recordingAvailable === 'string'
+                ? b.recordingAvailable
+                : 'Ja, 30 dagar',
+          description: typeof b.description === 'string' ? b.description : '',
+        };
+
+        const normalizedParticipants = Array.isArray(rawObj.participants)
+          ? rawObj.participants
+              .filter(function (p) { return p && typeof p === 'object' && p.name; })
+              .map(function (p, idx) {
+                const mode = p.mode === 'remote' ? 'remote' : 'studio';
+                return {
+                  id: String(p.id || `p-restored-${idx}-${Date.now()}`),
+                  name: String(p.name || ''),
+                  organization: String(p.organization || ''),
+                  title: String(p.title != null ? p.title : p.role || ''),
+                  mode: mode,
+                  email: mode === 'remote' ? String(p.email || '') : '',
+                  mobile: mode === 'remote' ? String(p.mobile || '') : '',
+                };
+              })
+          : [];
+
+        const validTypes = new Set(['program', 'pause', 'film', 'interactivity', 'enter', 'exit']);
+        const normalizedEvents = Array.isArray(rawObj.events)
+          ? rawObj.events
+              .filter(function (ev) { return ev && typeof ev === 'object'; })
+              .map(function (ev, idx) {
+                let evType = ev.type;
+                if (evType === 'enter_exit') {
+                  evType = ev.action === 'exit' ? 'exit' : 'enter';
+                }
+                if (!validTypes.has(evType)) {
+                  evType = 'program';
+                }
+                const meta = EVENT_TYPE_META[evType];
+                const rawIds = Array.isArray(ev.participantIds)
+                  ? ev.participantIds
+                  : Array.isArray(ev.speakerIds)
+                    ? ev.speakerIds
+                    : [];
+                const dur = meta.timed
+                  ? Math.max(0, Number(ev.duration != null ? ev.duration : ev.durationMinutes) || 0)
+                  : 0;
+
+                return {
+                  id: String(ev.id || `ev-restored-${idx}-${Date.now()}`),
+                  type: evType,
+                  title: String(ev.title != null ? ev.title : meta.defaultTitle),
+                  duration: dur,
+                  participantIds: rawIds.map(String),
+                  material: meta.timed ? String(ev.material || '') : '',
+                  techNote: String(ev.techNote != null ? ev.techNote : ev.extraNote || ''),
+                  autoGenerated: Boolean(ev.autoGenerated),
+                };
+              })
+          : [];
+
+        const stepNum = Number(rawObj.step);
+        return {
+          step: stepNum >= 1 && stepNum <= 4 ? stepNum : 1,
+          autoTransitions: rawObj.autoTransitions !== false,
+          updatedAt: typeof rawObj.updatedAt === 'string' ? rawObj.updatedAt : new Date().toISOString(),
+          brief: normalizedBrief,
+          participants: normalizedParticipants,
+          events: normalizedEvents,
+        };
+      }
+
+      function isDraftNonEmpty(stateObj) {
+        if (!stateObj) return false;
+        const b = stateObj.brief || {};
+        const hasBriefContent = Boolean(
+          (b.title && b.title.trim()) ||
+          (b.organizer && b.organizer.trim()) ||
+          (b.phone && b.phone.trim()) ||
+          (b.email && b.email.trim()) ||
+          (b.description && b.description.trim())
+        );
+        return (
+          hasBriefContent ||
+          (Array.isArray(stateObj.participants) && stateObj.participants.length > 0) ||
+          (Array.isArray(stateObj.events) && stateObj.events.length > 0)
+        );
+      }
+
       function parseHHMM(timeStr) {
         if (!timeStr || !/^\d{1,2}:\d{2}$/.test(timeStr.trim())) {
           return 13 * 60;
         }
         const parts = timeStr.trim().split(':').map(Number);
-        const h = parts[0];
-        const m = parts[1];
-        if (Number.isNaN(h) || Number.isNaN(m)) return 13 * 60;
-        return h * 60 + m;
+        if (Number.isNaN(parts[0]) || Number.isNaN(parts[1])) return 13 * 60;
+        return parts[0] * 60 + parts[1];
       }
 
       function formatMinutesHHMM(totalMinutes) {
@@ -389,6 +650,164 @@
         };
       }
 
+      // -----------------------------------------------------------------------
+      // 3. HJÄLPFUNKTIONER FÖR AUTOMATISK PERSON PÅ / PERSON AV
+      // -----------------------------------------------------------------------
+      function getShortDisplayNames(ids, participants) {
+        // Räkna hur många deltagare som delar samma förnamn (skiftlägesokänsligt)
+        const firstNameCounts = new Map();
+        participants.forEach(function (p) {
+          const parts = (p.name || '').trim().split(/\s+/);
+          const first = (parts[0] || '').toLowerCase();
+          if (first) {
+            firstNameCounts.set(first, (firstNameCounts.get(first) || 0) + 1);
+          }
+        });
+
+        return ids
+          .map(function (id) {
+            const person = participants.find(function (p) { return p.id === id; });
+            if (!person) return null;
+            const parts = (person.name || '').trim().split(/\s+/);
+            const first = parts[0] || person.name;
+            const count = firstNameCounts.get(first.toLowerCase()) || 0;
+            if (count > 1 && parts.length > 1) {
+              const lastInitial = parts[parts.length - 1].charAt(0).toUpperCase();
+              return `${first} ${lastInitial}`;
+            }
+            return first;
+          })
+          .filter(Boolean);
+      }
+
+      function formatTransitionTitle(ids, actionType, participants) {
+        const names = getShortDisplayNames(ids, participants);
+        if (names.length === 0) {
+          return actionType === 'exit' ? 'Person går av' : 'Person på';
+        }
+        if (names.length === 1) {
+          return actionType === 'exit' ? `${names[0]} går av` : `${names[0]} på`;
+        }
+        const joined = names.join(' + ');
+        return actionType === 'exit' ? `${joined} av` : `${joined} på`;
+      }
+
+      /**
+       * Synkroniserar automatiskt skapade 'exit' och 'enter' händelser omedelbart före
+       * en given Programpunkt (vid index `programIdx`), baserat på närmast föregående Programpunkt.
+       */
+      function syncAutoTransitionsBeforeProgram(eventsList, programIdx, participants, autoEnabled) {
+        const target = eventsList[programIdx];
+        if (!target || target.type !== 'program') {
+          return { events: eventsList, addedLabels: [] };
+        }
+
+        // Hitta närmast föregående Programpunkt
+        let prevProgram = null;
+        for (let i = programIdx - 1; i >= 0; i--) {
+          if (eventsList[i].type === 'program') {
+            prevProgram = eventsList[i];
+            break;
+          }
+        }
+
+        // Identifiera sammanhängande block av autoGenerated exit/enter direkt före programIdx
+        let blockStart = programIdx;
+        while (
+          blockStart - 1 >= 0 &&
+          eventsList[blockStart - 1].autoGenerated === true &&
+          (eventsList[blockStart - 1].type === 'exit' || eventsList[blockStart - 1].type === 'enter')
+        ) {
+          blockStart -= 1;
+        }
+
+        const beforeBlock = eventsList.slice(0, blockStart);
+        const afterBlock = eventsList.slice(programIdx);
+
+        if (!autoEnabled || !prevProgram) {
+          return {
+            events: beforeBlock.concat(afterBlock),
+            addedLabels: [],
+          };
+        }
+
+        const prevIds = prevProgram.participantIds || [];
+        const nextIds = target.participantIds || [];
+
+        const leaving = prevIds.filter(function (id) {
+          return !nextIds.includes(id);
+        });
+        const entering = nextIds.filter(function (id) {
+          return !prevIds.includes(id);
+        });
+
+        const generatedTransitions = [];
+        const addedLabels = [];
+
+        if (leaving.length > 0) {
+          const exitTitle = formatTransitionTitle(leaving, 'exit', participants);
+          generatedTransitions.push({
+            id: `ev-auto-exit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            type: 'exit',
+            title: exitTitle,
+            duration: 0,
+            participantIds: leaving,
+            material: '',
+            techNote: '',
+            autoGenerated: true,
+          });
+          addedLabels.push(exitTitle);
+        }
+
+        if (entering.length > 0) {
+          const enterTitle = formatTransitionTitle(entering, 'enter', participants);
+          generatedTransitions.push({
+            id: `ev-auto-enter-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            type: 'enter',
+            title: enterTitle,
+            duration: 0,
+            participantIds: entering,
+            material: '',
+            techNote: '',
+            autoGenerated: true,
+          });
+          addedLabels.push(enterTitle);
+        }
+
+        return {
+          events: beforeBlock.concat(generatedTransitions, afterBlock),
+          addedLabels: addedLabels,
+        };
+      }
+
+      /**
+       * När talare ändras på en Programpunkt (t.ex. Programpunkt 1), uppdateras både
+       * övergången före den och övergången före nästa Programpunkt.
+       */
+      function syncTransitionsAroundProgram(eventsList, programId, participants, autoEnabled) {
+        let updated = eventsList.slice();
+        const idx = updated.findIndex(function (ev) { return ev.id === programId; });
+        if (idx === -1) return { events: updated, addedLabels: [] };
+
+        const firstPass = syncAutoTransitionsBeforeProgram(updated, idx, participants, autoEnabled);
+        updated = firstPass.events;
+
+        // Hitta även nästkommande Programpunkt (om sådan finns) och synka dess auto-övergångar
+        const newIdx = updated.findIndex(function (ev) { return ev.id === programId; });
+        for (let j = newIdx + 1; j < updated.length; j++) {
+          if (updated[j].type === 'program') {
+            const secondPass = syncAutoTransitionsBeforeProgram(updated, j, participants, autoEnabled);
+            updated = secondPass.events;
+            break;
+          }
+        }
+
+        return { events: updated, addedLabels: firstPass.addedLabels };
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. SCHEMAAKTIVERING & AUTOMATISK MIK-BERÄKNING
+      // -----------------------------------------------------------------------
       function analyzeScheduleAndMics(brief, participants, events) {
         const participantById = new Map(participants.map(function (p) { return [p.id, p]; }));
         const micByParticipantId = new Map();
@@ -397,7 +816,7 @@
 
         // 1. Tilldela MIK 1, MIK 2 osv. till deltagare "På plats" utifrån ordningen i körschemat
         events.forEach(function (ev) {
-          const ids = Array.isArray(ev.speakerIds) ? ev.speakerIds : [];
+          const ids = Array.isArray(ev.participantIds) ? ev.participantIds : [];
           ids.forEach(function (id) {
             const person = participantById.get(id);
             if (!person) return;
@@ -411,7 +830,7 @@
           });
         });
 
-        // 2. Ge övriga deltagare "På plats" (som inte lagts in i schemat ännu) nästkommande MIK-nummer
+        // 2. Ge övriga deltagare "På plats" nästkommande MIK-nummer
         participants.forEach(function (p) {
           if (p.mode === 'studio' && !micByParticipantId.has(p.id)) {
             micByParticipantId.set(p.id, `MIK ${nextStudioMicNumber}`);
@@ -441,9 +860,12 @@
         });
 
         let cursorMinutes = parseHHMM(brief.startTime);
+        let timedCount = 0;
+        let totalTimedMinutes = 0;
 
         const computedEvents = events.map(function (ev, index) {
-          const validIds = (ev.speakerIds || []).filter(function (id) {
+          const meta = EVENT_TYPE_META[ev.type] || EVENT_TYPE_META.program;
+          const validIds = (ev.participantIds || []).filter(function (id) {
             return participantById.has(id);
           });
           const speakers = validIds.map(function (id) {
@@ -465,17 +887,20 @@
           let endMin = null;
           let durationMin = 0;
 
-          if (ev.type === 'program') {
-            durationMin = Math.max(0, Number(ev.durationMinutes) || 0);
+          if (meta.timed) {
+            durationMin = Math.max(0, Number(ev.duration) || 0);
             startMin = cursorMinutes;
             endMin = cursorMinutes + durationMin;
             startFormatted = formatMinutesHHMM(startMin);
             endFormatted = formatMinutesHHMM(endMin);
             cursorMinutes = endMin;
+            timedCount += 1;
+            totalTimedMinutes += durationMin;
           }
 
           return Object.assign({}, ev, {
             index: index,
+            meta: meta,
             speakers: speakers,
             startMin: startMin,
             endMin: endMin,
@@ -486,58 +911,53 @@
           });
         });
 
-        const programEvents = computedEvents.filter(function (e) {
-          return e.type === 'program';
-        });
-        const totalProgramMinutes = programEvents.reduce(function (acc, e) {
-          return acc + e.durationMin;
-        }, 0);
         const scheduledEndFormatted = formatMinutesHHMM(cursorMinutes);
 
         return {
           computedEvents: computedEvents,
           micByParticipantId: micByParticipantId,
           orderedParticipants: orderedParticipants,
-          programCount: programEvents.length,
-          totalProgramMinutes: totalProgramMinutes,
+          timedCount: timedCount,
+          totalTimedMinutes: totalTimedMinutes,
           scheduledEndMinutes: cursorMinutes,
           scheduledEndFormatted: scheduledEndFormatted,
         };
       }
 
       // -----------------------------------------------------------------------
-      // 3. APPLIKATIONENS TILLSTÅND (STATE) & LOCALSTORAGE
+      // 5. STATE-HANTERING, AUTO-SAVE & RESTORE BANNER
       // -----------------------------------------------------------------------
       function loadInitialState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (
-              parsed &&
-              parsed.brief &&
-              Array.isArray(parsed.participants) &&
-              Array.isArray(parsed.events)
-            ) {
-              return parsed;
-            }
+            const normalized = normalizeLoadedState(parsed);
+            return {
+              state: normalized,
+              wasRestored: isDraftNonEmpty(normalized),
+            };
           }
         } catch (e) {
           // Ignorera lagringsfel
         }
-        return createFreshState();
+        return {
+          state: createFreshState(),
+          wasRestored: false,
+        };
       }
 
-      let appData = loadInitialState();
+      const initialLoad = loadInitialState();
+      let appData = initialLoad.state;
 
       const uiState = {
-        activeStep: 1,
+        showRestoreBanner: initialLoad.wasRestored,
         advancedOpen: false,
         editingParticipantId: null,
         partForm: {
           name: '',
           organization: '',
-          role: '',
+          title: '',
           mode: 'studio',
           email: '',
           mobile: '',
@@ -545,34 +965,57 @@
         },
         expandedEventId: null,
         draggedIndex: null,
-        dragOverIndex: null,
         exportingXlsx: false,
         undoSnapshot: null,
         toastTimer: null,
       };
 
+      const autosaveStatusTextEl = document.getElementById('autosave-status-text');
+      const restoreInfoBarEl = document.getElementById('restore-info-bar');
+
+      function updateAutoSaveIndicator(isoStr) {
+        const dt = isoStr ? new Date(isoStr) : new Date();
+        const hhmm = Number.isNaN(dt.getTime()) ? formatClockNowHHMM() : formatClockNowHHMM(dt);
+        autosaveStatusTextEl.textContent = `Sparat i webbläsaren ${hhmm}`;
+      }
+
       function persistData() {
+        const nowIso = new Date().toISOString();
+        appData.updatedAt = nowIso;
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
         } catch (e) {
           // Ignorera lagringsfel
         }
+        updateAutoSaveIndicator(nowIso);
       }
 
+      updateAutoSaveIndicator(appData.updatedAt);
+
+      if (uiState.showRestoreBanner) {
+        restoreInfoBarEl.classList.remove('hidden');
+      }
+
+      document.getElementById('btn-dismiss-restore').addEventListener('click', function () {
+        uiState.showRestoreBanner = false;
+        restoreInfoBarEl.classList.add('hidden');
+      });
+
       // -----------------------------------------------------------------------
-      // 4. TOAST & ÅNGRA RENSA-HANTERING
+      // 6. TOAST, SPARA/ÖPPNA JSON-UTKAST & BÖRJA NY
       // -----------------------------------------------------------------------
       const toastBannerEl = document.getElementById('toast-banner');
       const toastMessageEl = document.getElementById('toast-message');
       const btnUndoToastEl = document.getElementById('btn-undo-toast');
 
-      function showToast(message, snapshotForUndo) {
+      function showToast(message, snapshotForUndo, undoLabel) {
         if (uiState.toastTimer) {
           clearTimeout(uiState.toastTimer);
         }
         toastMessageEl.textContent = message;
         if (snapshotForUndo) {
           uiState.undoSnapshot = snapshotForUndo;
+          btnUndoToastEl.textContent = undoLabel || 'Ångra';
           btnUndoToastEl.classList.remove('hidden');
         } else {
           uiState.undoSnapshot = null;
@@ -588,7 +1031,7 @@
 
       btnUndoToastEl.addEventListener('click', function () {
         if (!uiState.undoSnapshot) return;
-        appData = uiState.undoSnapshot;
+        appData = normalizeLoadedState(uiState.undoSnapshot);
         uiState.undoSnapshot = null;
         toastBannerEl.classList.add('hidden');
         if (uiState.toastTimer) clearTimeout(uiState.toastTimer);
@@ -596,6 +1039,70 @@
         renderAll();
       });
 
+      // Spara utkast som .json
+      document.getElementById('btn-save-draft').addEventListener('click', function () {
+        const savedAt = new Date().toISOString();
+        const payload = {
+          brief: appData.brief,
+          participants: appData.participants,
+          events: appData.events,
+          autoTransitions: appData.autoTransitions,
+          step: appData.step,
+          savedAt: savedAt,
+        };
+
+        const dateSlug = (appData.brief.date || 'utkast').replace(/[^0-9-]+/g, '');
+        const fileName = `utkast-korschema-${dateSlug || 'utkast'}.json`;
+        const blob = new Blob([JSON.stringify(payload, null, 2)], {
+          type: 'application/json;charset=utf-8',
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast(`Utkast sparat som ${fileName}`);
+      });
+
+      // Öppna utkast från .json
+      const inputOpenDraftEl = document.getElementById('input-open-draft');
+      document.getElementById('btn-open-draft').addEventListener('click', function () {
+        inputOpenDraftEl.value = '';
+        inputOpenDraftEl.click();
+      });
+
+      inputOpenDraftEl.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            const parsed = JSON.parse(String(evt.target.result || ''));
+            if (!parsed || typeof parsed !== 'object' || !parsed.brief) {
+              showToast('Filen kunde inte läsas som ett giltigt utkast.');
+              return;
+            }
+            const previousSnapshot = JSON.parse(JSON.stringify(appData));
+            appData = normalizeLoadedState(parsed);
+            uiState.editingParticipantId = null;
+            uiState.expandedEventId = null;
+            uiState.showRestoreBanner = false;
+            restoreInfoBarEl.classList.add('hidden');
+            persistData();
+            renderAll();
+            showToast(`Utkast laddat från ${file.name}.`, previousSnapshot);
+          } catch (err) {
+            showToast('Ogiltig JSON-fil. Kontrollera att du valde rätt utkastfil.');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      // Börja ny (rensa med 8 sekunders ångra)
       document.getElementById('btn-clear-all').addEventListener('click', function () {
         const previousSnapshot = JSON.parse(JSON.stringify(appData));
         appData = createFreshState();
@@ -603,21 +1110,22 @@
         uiState.partForm = {
           name: '',
           organization: '',
-          role: '',
+          title: '',
           mode: 'studio',
           email: '',
           mobile: '',
           error: '',
         };
         uiState.expandedEventId = null;
-        uiState.activeStep = 1;
+        uiState.showRestoreBanner = false;
+        restoreInfoBarEl.classList.add('hidden');
         persistData();
         renderAll();
-        showToast('Formuläret har rensats till ett nytt utkast.', previousSnapshot);
+        showToast('Formuläret har rensats till ett nytt utkast.', previousSnapshot, 'Ångra rensning');
       });
 
       // -----------------------------------------------------------------------
-      // 5. STEPPER & BOTTOM NAVIGATION
+      // 7. STEPPER & BOTTOM NAVIGATION
       // -----------------------------------------------------------------------
       const stepperNavEl = document.getElementById('stepper-nav');
       const stepContainerEl = document.getElementById('step-container');
@@ -627,12 +1135,12 @@
 
       function renderStepper() {
         stepperNavEl.innerHTML = STEPS.map(function (st) {
-          const isActive = uiState.activeStep === st.id;
+          const isActive = appData.step === st.id;
           let badgeHtml = '';
           if (st.id === 2) {
-            badgeHtml = `<span id="nav-badge-2" class="ml-auto px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 tabular-nums shrink-0">${appData.participants.length} st</span>`;
+            badgeHtml = `<span class="ml-auto px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 tabular-nums shrink-0">${appData.participants.length} st</span>`;
           } else if (st.id === 3) {
-            badgeHtml = `<span id="nav-badge-3" class="ml-auto px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 tabular-nums shrink-0">${appData.events.length} st</span>`;
+            badgeHtml = `<span class="ml-auto px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 tabular-nums shrink-0">${appData.events.length} st</span>`;
           }
 
           const btnClass = isActive
@@ -661,7 +1169,8 @@
 
         stepperNavEl.querySelectorAll('button[data-step-target]').forEach(function (btn) {
           btn.addEventListener('click', function () {
-            uiState.activeStep = Number(btn.getAttribute('data-step-target'));
+            appData.step = Number(btn.getAttribute('data-step-target'));
+            persistData();
             renderAll();
             window.scrollTo({ top: 0, behavior: 'smooth' });
           });
@@ -669,11 +1178,15 @@
       }
 
       function renderBottomNav() {
-        btnPrevStepEl.disabled = uiState.activeStep === 1;
-        stepIndicatorTextEl.textContent = `Steg ${uiState.activeStep} av ${STEPS.length}`;
+        btnPrevStepEl.disabled = appData.step === 1;
+        stepIndicatorTextEl.textContent = `Steg ${appData.step} av ${STEPS.length}`;
 
-        if (uiState.activeStep < 4) {
-          btnNextStepEl.textContent = 'Nästa steg →';
+        if (appData.step < 4) {
+          const nextStepObj = STEPS[appData.step];
+          const nextStepName = nextStepObj
+            ? nextStepObj.label.replace(/^\d+\.\s*/, '')
+            : 'nästa steg';
+          btnNextStepEl.textContent = `Fortsätt till ${nextStepName} →`;
           btnNextStepEl.disabled = false;
         } else {
           btnNextStepEl.textContent = uiState.exportingXlsx
@@ -684,16 +1197,18 @@
       }
 
       btnPrevStepEl.addEventListener('click', function () {
-        if (uiState.activeStep > 1) {
-          uiState.activeStep -= 1;
+        if (appData.step > 1) {
+          appData.step -= 1;
+          persistData();
           renderAll();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       });
 
       btnNextStepEl.addEventListener('click', function () {
-        if (uiState.activeStep < 4) {
-          uiState.activeStep += 1;
+        if (appData.step < 4) {
+          appData.step += 1;
+          persistData();
           renderAll();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
@@ -702,12 +1217,12 @@
       });
 
       // -----------------------------------------------------------------------
-      // 6. STEG 1: SÄNDNINGSBRIEF
+      // 8. STEG 1: SÄNDNINGSBRIEF
       // -----------------------------------------------------------------------
       function renderStep1() {
         const b = appData.brief;
         const recOptionsHtml = RECORDING_OPTIONS.map(function (opt) {
-          return `<option value="${escapeHtml(opt)}" ${b.recordingAvailable === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`;
+          return `<option value="${escapeHtml(opt)}" ${b.recordingDuration === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`;
         }).join('');
 
         stepContainerEl.innerHTML = `
@@ -722,35 +1237,21 @@
                 </p>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                <div>
-                  <label for="brief-title" class="block text-sm font-semibold text-slate-800 mb-1.5">
-                    Sändningens namn (som publicerad)
-                  </label>
-                  <input
-                    id="brief-title"
-                    type="text"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-600"
-                    value="${escapeHtml(b.title)}"
-                    placeholder="T.ex. Aktuellt i socialtjänsten"
-                  />
-                </div>
-
-                <div>
-                  <label for="brief-template-title" class="block text-sm font-semibold text-slate-800 mb-1.5">
-                    Mallrubrik / Studio
-                  </label>
-                  <input
-                    id="brief-template-title"
-                    type="text"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-600"
-                    value="${escapeHtml(b.templateTitle)}"
-                    placeholder="Quickchannel körschema på 4F"
-                  />
-                </div>
+              <!-- Namn på sändning (utan mallrubrik-fält) -->
+              <div class="mb-4">
+                <label for="brief-title" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                  Namn på sändning (som publicerad)
+                </label>
+                <input
+                  id="brief-title"
+                  type="text"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-600"
+                  value="${escapeHtml(b.title)}"
+                  placeholder="T.ex. Aktuellt i socialtjänsten"
+                />
               </div>
 
-              <!-- 3-kolumnsrad för Datum, Starttid och Sluttid (ingen planerad längd här) -->
+              <!-- 3-kolumnsrad för Datum, Starttid och Sluttid (ingen planerad längd i Steg 1) -->
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                 <div>
                   <label for="brief-date" class="block text-sm font-semibold text-slate-800 mb-1.5">
@@ -791,14 +1292,14 @@
 
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
                 <div>
-                  <label for="brief-handler" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                  <label for="brief-organizer" class="block text-sm font-semibold text-slate-800 mb-1.5">
                     Ansvarig handläggare
                   </label>
                   <input
-                    id="brief-handler"
+                    id="brief-organizer"
                     type="text"
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-600"
-                    value="${escapeHtml(b.handler)}"
+                    value="${escapeHtml(b.organizer)}"
                     placeholder="Namn på ansvarig handläggare"
                   />
                 </div>
@@ -830,21 +1331,18 @@
                 </div>
               </div>
 
-              <!-- Hopfällbar sektion -->
-              <div class="border border-slate-200 rounded-xl bg-slate-50 overflow-hidden">
-                <button
-                  id="btn-toggle-advanced"
-                  type="button"
-                  aria-expanded="${uiState.advancedOpen ? 'true' : 'false'}"
-                  class="w-full px-4 py-3 flex items-center justify-between text-left text-sm font-semibold text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
-                >
+              <!-- Hopfällbar sektion (<details>) -->
+              <details
+                id="brief-advanced-details"
+                ${uiState.advancedOpen ? 'open' : ''}
+                class="border border-slate-200 rounded-xl bg-slate-50 overflow-hidden"
+              >
+                <summary class="px-4 py-3 flex items-center justify-between text-left text-sm font-semibold text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer list-none">
                   <span>Fler sändnings- och teknikval (valfritt)</span>
-                  <span class="text-indigo-600 text-xs font-semibold">
-                    ${uiState.advancedOpen ? 'Dölj ▲' : 'Visa ▼'}
-                  </span>
-                </button>
+                  <span class="text-indigo-600 text-xs font-semibold">Visa / dölj</span>
+                </summary>
 
-                <div id="advanced-panel" class="${uiState.advancedOpen ? '' : 'hidden'} p-4 border-t border-slate-200 bg-white space-y-4">
+                <div class="p-4 border-t border-slate-200 bg-white space-y-4">
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label for="brief-chat" class="block text-sm font-semibold text-slate-800 mb-1.5">
@@ -884,23 +1382,21 @@
                     >${escapeHtml(b.description)}</textarea>
                   </div>
                 </div>
-              </div>
+              </details>
             </div>
           </section>
         `;
 
-        // Koppla inputlyssnare (uppdaterar state utan att rita om inputfältet mitt i skrivandet)
         const fieldBindings = [
           ['brief-title', 'title'],
-          ['brief-template-title', 'templateTitle'],
           ['brief-date', 'date'],
           ['brief-start', 'startTime'],
           ['brief-end', 'endTime'],
-          ['brief-handler', 'handler'],
+          ['brief-organizer', 'organizer'],
           ['brief-phone', 'phone'],
           ['brief-email', 'email'],
           ['brief-chat', 'chatEnabled'],
-          ['brief-recording', 'recordingAvailable'],
+          ['brief-recording', 'recordingDuration'],
           ['brief-desc', 'description'],
         ];
 
@@ -914,21 +1410,23 @@
           });
         });
 
-        document.getElementById('btn-toggle-advanced').addEventListener('click', function () {
-          uiState.advancedOpen = !uiState.advancedOpen;
-          renderStep1();
-        });
+        const detailsEl = document.getElementById('brief-advanced-details');
+        if (detailsEl) {
+          detailsEl.addEventListener('toggle', function () {
+            uiState.advancedOpen = detailsEl.open;
+          });
+        }
       }
 
       // -----------------------------------------------------------------------
-      // 7. STEG 2: DELTAGARLISTA
+      // 9. STEG 2: DELTAGARLISTA (ENBART "TITEL", INGET ORD "ROLL")
       // -----------------------------------------------------------------------
       function resetParticipantForm() {
         uiState.editingParticipantId = null;
         uiState.partForm = {
           name: '',
           organization: '',
-          role: '',
+          title: '',
           mode: 'studio',
           email: '',
           mobile: '',
@@ -957,7 +1455,7 @@
                       : 'bg-emerald-100 text-emerald-800';
                     const badgeLabel = isRemote ? 'På distans' : 'På plats';
                     const subtitle =
-                      [person.organization, person.role].filter(Boolean).join(' · ') ||
+                      [person.organization, person.title].filter(Boolean).join(' · ') ||
                       'Ingen organisation angiven';
                     const remoteInfo = isRemote
                       ? [person.email, person.mobile].filter(Boolean).join(' · ')
@@ -1022,7 +1520,7 @@
 
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200 tabular-nums">
-                    Totalt: ${appData.participants.length}
+                    Total medverkande: ${appData.participants.length}
                   </span>
                   <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 tabular-nums">
                     På plats: ${studioCount}
@@ -1063,20 +1561,20 @@
                   </div>
 
                   <div>
-                    <label for="part-role" class="block text-sm font-semibold text-slate-800 mb-1.5">
-                      Titel / roll (valfritt)
+                    <label for="part-title" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                      Titel
                     </label>
                     <input
-                      id="part-role"
+                      id="part-title"
                       type="text"
                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-600"
-                      value="${escapeHtml(f.role)}"
-                      placeholder="T.ex. Utredare, Moderator"
+                      value="${escapeHtml(f.title)}"
+                      placeholder="T.ex. Utredare, Moderator..."
                     />
                   </div>
                 </div>
 
-                <!-- Segmented toggle: På plats vs På distans -->
+                <!-- Plats-knappar: På plats / På distans -->
                 <div class="mb-4">
                   <span class="block text-sm font-semibold text-slate-800 mb-2">
                     Medverkandeform
@@ -1107,13 +1605,13 @@
                   </div>
                 </div>
 
-                <!-- Distansfält (utan teknikgenomgång) -->
+                <!-- Distansfält -->
                 ${
                   f.mode === 'remote'
                     ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 mb-4 rounded-xl bg-blue-50/70 border border-blue-200">
                         <div>
                           <label for="part-email" class="block text-sm font-semibold text-slate-800 mb-1.5">
-                            Mailadress
+                            E-postadress
                           </label>
                           <input
                             id="part-email"
@@ -1177,11 +1675,10 @@
           </section>
         `;
 
-        // Synka inputvärden till uiState.partForm
         const inputMap = [
           ['part-name', 'name'],
           ['part-org', 'organization'],
-          ['part-role', 'role'],
+          ['part-title', 'title'],
           ['part-email', 'email'],
           ['part-mobile', 'mobile'],
         ];
@@ -1224,7 +1721,7 @@
           const trimmedMobile = uiState.partForm.mobile.trim();
 
           if (isRemote && !trimmedEmail && !trimmedMobile) {
-            uiState.partForm.error = 'Ange mailadress eller mobilnummer för deltagare på distans.';
+            uiState.partForm.error = 'Ange e-postadress eller mobilnummer för deltagare på distans.';
             renderStep2();
             return;
           }
@@ -1236,7 +1733,7 @@
                 id: p.id,
                 name: trimmedName,
                 organization: uiState.partForm.organization.trim(),
-                role: uiState.partForm.role.trim(),
+                title: uiState.partForm.title.trim(),
                 mode: uiState.partForm.mode,
                 email: isRemote ? trimmedEmail : '',
                 mobile: isRemote ? trimmedMobile : '',
@@ -1252,7 +1749,7 @@
               id: `p-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
               name: trimmedName,
               organization: uiState.partForm.organization.trim(),
-              role: uiState.partForm.role.trim(),
+              title: uiState.partForm.title.trim(),
               mode: uiState.partForm.mode,
               email: isRemote ? trimmedEmail : '',
               mobile: isRemote ? trimmedMobile : '',
@@ -1275,7 +1772,7 @@
             uiState.partForm = {
               name: person.name,
               organization: person.organization || '',
-              role: person.role || '',
+              title: person.title || '',
               mode: person.mode === 'remote' ? 'remote' : 'studio',
               email: person.email || '',
               mobile: person.mobile || '',
@@ -1292,7 +1789,7 @@
             appData.participants = appData.participants.filter(function (p) { return p.id !== id; });
             appData.events = appData.events.map(function (ev) {
               return Object.assign({}, ev, {
-                speakerIds: (ev.speakerIds || []).filter(function (sid) { return sid !== id; }),
+                participantIds: (ev.participantIds || []).filter(function (sid) { return sid !== id; }),
               });
             });
             if (uiState.editingParticipantId === id) {
@@ -1309,53 +1806,98 @@
       }
 
       // -----------------------------------------------------------------------
-      // 8. STEG 3: KÖRSCHEMA
+      // 10. STEG 3: KÖRSCHEMA (MED PAUS, FILM/BUMPER, INTERAKTIVITET & AUTO PÅ/AV)
       // -----------------------------------------------------------------------
-      function handleQuickAddEvent(kind) {
-        const defaultSpeakers =
-          appData.participants.length > 0 ? [appData.participants[0].id] : [];
-        const firstName =
-          appData.participants.length > 0
-            ? appData.participants[0].name.split(' ')[0]
-            : 'Deltagare';
+      function handleQuickAddEvent(evType) {
+        const meta = EVENT_TYPE_META[evType] || EVENT_TYPE_META.program;
+        const newId = `ev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
-        let created;
-        if (kind === 'program') {
-          created = {
-            id: `ev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        if (evType === 'program') {
+          // Hitta närmast föregående Programpunkt för att se om det redan finns en programpunkt
+          let prevProgram = null;
+          for (let i = appData.events.length - 1; i >= 0; i--) {
+            if (appData.events[i].type === 'program') {
+              prevProgram = appData.events[i];
+              break;
+            }
+          }
+
+          // Om det är första programpunkten någonsin, förvälj första deltagaren om det finns deltagare.
+          // Om det redan finns en föregående programpunkt, starta med [] så att talarbyte-logiken
+          // omedelbart visar vilka från förra programpunkten som går av och fyller på med vilka som går på!
+          const initialSpeakers =
+            !prevProgram && appData.participants.length > 0
+              ? [appData.participants[0].id]
+              : [];
+
+          const createdProgram = {
+            id: newId,
             type: 'program',
-            title: 'Ny programpunkt',
-            durationMinutes: 10,
-            speakerIds: defaultSpeakers,
+            title: meta.defaultTitle,
+            duration: meta.defaultDuration,
+            participantIds: initialSpeakers,
             material: 'Master PPT',
-            extraNote: '',
+            techNote: '',
+            autoGenerated: false,
           };
-        } else if (kind === 'enter') {
-          created = {
-            id: `ev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            type: 'enter_exit',
-            action: 'enter',
-            title: `${firstName} på`,
-            durationMinutes: 0,
-            speakerIds: defaultSpeakers,
-            material: '',
-            extraNote: '',
-          };
-        } else {
-          created = {
-            id: `ev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            type: 'enter_exit',
-            action: 'exit',
-            title: `${firstName} av`,
-            durationMinutes: 0,
-            speakerIds: defaultSpeakers,
-            material: '',
-            extraNote: '',
-          };
+
+          appData.events.push(createdProgram);
+          const insertedIdx = appData.events.length - 1;
+
+          const syncResult = syncAutoTransitionsBeforeProgram(
+            appData.events,
+            insertedIdx,
+            appData.participants,
+            appData.autoTransitions
+          );
+          appData.events = syncResult.events;
+          uiState.expandedEventId = newId;
+          persistData();
+          renderStepper();
+          renderStep3();
+
+          if (syncResult.addedLabels.length > 0) {
+            showToast(`Lade automatiskt till: ${syncResult.addedLabels.join(', ')}`);
+          }
+          return;
         }
 
-        appData.events.push(created);
-        uiState.expandedEventId = created.id;
+        if (evType === 'pause' || evType === 'film' || evType === 'interactivity') {
+          const createdTimed = {
+            id: newId,
+            type: evType,
+            title: meta.defaultTitle,
+            duration: meta.defaultDuration,
+            participantIds: [],
+            material: '',
+            techNote: '',
+            autoGenerated: false,
+          };
+          appData.events.push(createdTimed);
+          uiState.expandedEventId = newId;
+          persistData();
+          renderStepper();
+          renderStep3();
+          return;
+        }
+
+        // Manuella 'enter' (Person på) eller 'exit' (Person av)
+        const defaultIds =
+          appData.participants.length > 0 ? [appData.participants[0].id] : [];
+        const suggestedTitle = formatTransitionTitle(defaultIds, evType, appData.participants);
+
+        const createdMarker = {
+          id: newId,
+          type: evType,
+          title: suggestedTitle,
+          duration: 0,
+          participantIds: defaultIds,
+          material: '',
+          techNote: '',
+          autoGenerated: false,
+        };
+        appData.events.push(createdMarker);
+        uiState.expandedEventId = newId;
         persistData();
         renderStepper();
         renderStep3();
@@ -1389,32 +1931,19 @@
         const timelineHtml =
           analysis.computedEvents.length === 0
             ? `<div class="p-8 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-600">
-                Körschemat är tomt. Klicka på <strong>+ Programpunkt</strong>, <strong>+ Person går på</strong> eller <strong>+ Person går av</strong> ovan.
+                Körschemat är tomt. Använd knapparna ovan för att lägga till <strong>Programpunkt</strong>, <strong>Paus</strong>, <strong>Film/Bumper</strong>, <strong>Interaktivitet</strong>, <strong>Person på</strong> eller <strong>Person av</strong>.
               </div>`
             : `<div id="schedule-list" class="space-y-3">
                 ${analysis.computedEvents
                   .map(function (ev, idx) {
-                    const isProgram = ev.type === 'program';
-                    const isEnter = !isProgram && ev.action === 'enter';
+                    const meta = ev.meta;
+                    const isTimed = meta.timed;
                     const isExpanded = uiState.expandedEventId === ev.id;
-
-                    const cardStyle = isProgram
-                      ? 'bg-amber-50/75 border-amber-200 border-l-4 border-l-amber-500'
-                      : isEnter
-                        ? 'bg-emerald-50/75 border-emerald-200 border-l-4 border-l-emerald-500'
-                        : 'bg-rose-50/75 border-rose-200 border-l-4 border-l-rose-500';
-
-                    const badgeStyle = isProgram
-                      ? 'bg-amber-100 text-amber-800'
-                      : isEnter
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-rose-100 text-rose-800';
-
-                    const badgeLabel = isProgram
-                      ? 'Programpunkt'
-                      : isEnter
-                        ? 'Person går på'
-                        : 'Person går av';
+                    const allowsParticipants =
+                      ev.type === 'program' ||
+                      ev.type === 'interactivity' ||
+                      ev.type === 'enter' ||
+                      ev.type === 'exit';
 
                     const speakersSummary =
                       ev.speakers.length > 0
@@ -1431,7 +1960,7 @@
                         : `<div class="flex flex-wrap gap-1.5">
                             ${appData.participants
                               .map(function (p) {
-                                const selected = (ev.speakerIds || []).includes(p.id);
+                                const selected = (ev.participantIds || []).includes(p.id);
                                 return `
                                   <button
                                     type="button"
@@ -1450,30 +1979,35 @@
                               .join('')}
                           </div>`;
 
-                    const presetsHtml = PRESENTATION_PRESETS.map(function (preset) {
-                      const activePreset = ev.material === preset;
-                      return `
-                        <button
-                          type="button"
-                          data-preset-ev="${escapeHtml(ev.id)}"
-                          data-preset-val="${escapeHtml(preset)}"
-                          class="px-2 py-0.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                            activePreset
-                              ? 'bg-indigo-600 border-indigo-600 text-white'
-                              : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50'
-                          }"
-                        >
-                          ${escapeHtml(preset)}
-                        </button>
-                      `;
-                    }).join('');
+                    const presetsHtml =
+                      isTimed && Array.isArray(meta.presets)
+                        ? meta.presets
+                            .map(function (preset) {
+                              const activePreset = ev.material === preset;
+                              return `
+                                <button
+                                  type="button"
+                                  data-preset-ev="${escapeHtml(ev.id)}"
+                                  data-preset-val="${escapeHtml(preset)}"
+                                  class="px-2 py-0.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                                    activePreset
+                                      ? 'bg-indigo-600 border-indigo-600 text-white'
+                                      : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50'
+                                  }"
+                                >
+                                  ${escapeHtml(preset)}
+                                </button>
+                              `;
+                            })
+                            .join('')
+                        : '';
 
                     return `
                       <div
                         data-event-card="${escapeHtml(ev.id)}"
                         data-event-index="${idx}"
                         draggable="${isExpanded ? 'false' : 'true'}"
-                        class="rounded-xl border p-4 transition-all ${cardStyle}"
+                        class="rounded-xl border p-4 transition-all ${meta.cardClass}"
                       >
                         <div class="flex flex-wrap items-center justify-between gap-2">
                           <div class="flex flex-wrap items-center gap-2">
@@ -1485,18 +2019,25 @@
                             >
                               ⋮⋮
                             </span>
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeStyle}">
-                              ${badgeLabel}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${meta.pillClass}">
+                              ${escapeHtml(meta.pillLabel)}
                             </span>
                             ${
-                              isProgram
-                                ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white border border-amber-200 text-slate-800 tabular-nums">
+                              ev.autoGenerated
+                                ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/90 border border-slate-300 text-slate-600">
+                                    Auto
+                                  </span>`
+                                : ''
+                            }
+                            ${
+                              isTimed
+                                ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border tabular-nums ${meta.timeBadgeClass}">
                                     ${ev.startFormatted} – ${ev.endFormatted} (${ev.durationMin} min)
                                   </span>`
                                 : ''
                             }
                             <span class="font-bold text-slate-900 text-sm sm:text-base">
-                              ${escapeHtml(ev.title || 'Namnlös händelse')}
+                              ${escapeHtml(ev.title || meta.defaultTitle)}
                             </span>
                           </div>
 
@@ -1542,30 +2083,38 @@
                         ${
                           !isExpanded
                             ? `<div class="mt-2.5 flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-700">
-                                <span>
-                                  <strong class="font-semibold text-slate-900">
-                                    ${isProgram ? 'Medverkande:' : 'Gäller:'}
-                                  </strong>
-                                  ${escapeHtml(speakersSummary)}
-                                </span>
                                 ${
-                                  isProgram && ev.material
-                                    ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                  allowsParticipants &&
+                                  (ev.type === 'program' ||
+                                    ev.type === 'enter' ||
+                                    ev.type === 'exit' ||
+                                    ev.speakers.length > 0)
+                                    ? `<span>
+                                        <strong class="font-semibold text-slate-900">
+                                          ${ev.type === 'program' || ev.type === 'interactivity' ? 'Medverkande:' : 'Gäller:'}
+                                        </strong>
+                                        ${escapeHtml(speakersSummary)}
+                                      </span>`
+                                    : ''
+                                }
+                                ${
+                                  isTimed && ev.material
+                                    ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/90 text-slate-800 border border-slate-300">
                                         Material: ${escapeHtml(ev.material)}
                                       </span>`
                                     : ''
                                 }
                                 ${
-                                  ev.extraNote
-                                    ? `<span class="text-slate-600">· ${escapeHtml(ev.extraNote)}</span>`
+                                  ev.techNote
+                                    ? `<span class="text-slate-600">· ${escapeHtml(ev.techNote)}</span>`
                                     : ''
                                 }
                               </div>`
                             : `<div class="mt-3 pt-3 border-t border-slate-200/80 space-y-3">
-                                <div class="grid grid-cols-1 ${isProgram ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-3">
+                                <div class="grid grid-cols-1 ${isTimed ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-3">
                                   <div>
                                     <label class="block text-xs font-semibold text-slate-800 mb-1">
-                                      ${isProgram ? 'Programpunkt' : 'Rubrik'}
+                                      Rubrik
                                     </label>
                                     <input
                                       type="text"
@@ -1577,7 +2126,7 @@
                                   </div>
 
                                   ${
-                                    isProgram
+                                    isTimed
                                       ? `<div>
                                           <label class="block text-xs font-semibold text-slate-800 mb-1">
                                             Min (längd i minuter)
@@ -1586,7 +2135,7 @@
                                             type="number"
                                             min="0"
                                             max="360"
-                                            data-ev-field="durationMinutes"
+                                            data-ev-field="duration"
                                             data-ev-id="${escapeHtml(ev.id)}"
                                             class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
                                             value="${ev.durationMin}"
@@ -1595,7 +2144,7 @@
 
                                         <div>
                                           <label class="block text-xs font-semibold text-slate-800 mb-1">
-                                            Presentationsmaterial (t.ex. PPT eller Menti)
+                                            Presentationsmaterial / underlag
                                           </label>
                                           <input
                                             type="text"
@@ -1603,7 +2152,7 @@
                                             data-ev-id="${escapeHtml(ev.id)}"
                                             class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                                             value="${escapeHtml(ev.material || '')}"
-                                            placeholder="T.ex. Master PPT"
+                                            placeholder="${escapeHtml(meta.materialPlaceholder || '')}"
                                           />
                                           <div class="flex flex-wrap gap-1.5 mt-1.5">
                                             ${presetsHtml}
@@ -1611,25 +2160,35 @@
                                         </div>`
                                       : `<div>
                                           <label class="block text-xs font-semibold text-slate-800 mb-1">
-                                            Typ av händelse
+                                            Typ av markering
                                           </label>
                                           <select
-                                            data-ev-action="${escapeHtml(ev.id)}"
+                                            data-ev-transition-type="${escapeHtml(ev.id)}"
                                             class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                                           >
-                                            <option value="enter" ${ev.action === 'enter' ? 'selected' : ''}>Person går på</option>
-                                            <option value="exit" ${ev.action === 'exit' ? 'selected' : ''}>Person går av</option>
+                                            <option value="enter" ${ev.type === 'enter' ? 'selected' : ''}>Person går på</option>
+                                            <option value="exit" ${ev.type === 'exit' ? 'selected' : ''}>Person går av</option>
                                           </select>
                                         </div>`
                                   }
                                 </div>
 
-                                <div>
-                                  <span class="block text-xs font-semibold text-slate-800 mb-1.5">
-                                    ${isProgram ? 'Vem/vilka talar under programpunkten' : 'Välj deltagare'}
-                                  </span>
-                                  ${speakerChipsHtml}
-                                </div>
+                                ${
+                                  allowsParticipants
+                                    ? `<div>
+                                        <span class="block text-xs font-semibold text-slate-800 mb-1.5">
+                                          ${
+                                            ev.type === 'program'
+                                              ? 'Vem/vilka talar under programpunkten'
+                                              : ev.type === 'interactivity'
+                                                ? 'Ansvarig / moderator (valfritt)'
+                                                : 'Välj deltagare'
+                                          }
+                                        </span>
+                                        ${speakerChipsHtml}
+                                      </div>`
+                                    : ''
+                                }
 
                                 <div>
                                   <label class="block text-xs font-semibold text-slate-800 mb-1">
@@ -1637,10 +2196,10 @@
                                   </label>
                                   <input
                                     type="text"
-                                    data-ev-field="extraNote"
+                                    data-ev-field="techNote"
                                     data-ev-id="${escapeHtml(ev.id)}"
                                     class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                                    value="${escapeHtml(ev.extraNote || '')}"
+                                    value="${escapeHtml(ev.techNote || '')}"
                                     placeholder="T.ex. Ansluter på distans 15 min före eller särskild anvisning"
                                   />
                                 </div>
@@ -1660,7 +2219,7 @@
                   3. Körschema
                 </h2>
                 <p class="text-sm text-slate-600 mt-1">
-                  Pussla ihop sändningens programpunkter samt när deltagare går på och går av. Dra korten i handtaget eller använd pilarna för att ändra ordning.
+                  Bygg sändningens tidslinje med programpunkter, pauser, film/bumper, interaktivitet samt när deltagare går på och av.
                 </p>
               </div>
 
@@ -1687,9 +2246,9 @@
                 </div>
 
                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <div class="text-xs font-semibold text-slate-500">Schemalagd programtid</div>
+                  <div class="text-xs font-semibold text-slate-500">Schemalagd tid</div>
                   <div class="text-lg font-bold text-slate-900 mt-0.5">
-                    ${analysis.totalProgramMinutes} min
+                    ${analysis.totalTimedMinutes} min
                   </div>
                   <div class="text-xs text-slate-600 mt-0.5">
                     Antal händelser: ${analysis.computedEvents.length} st
@@ -1697,32 +2256,67 @@
                 </div>
               </div>
 
-              <!-- Snabbknappar för att lägga till händelser -->
-              <div class="flex flex-wrap items-center gap-2.5 p-3.5 mb-5 rounded-xl bg-slate-50 border border-slate-200">
-                <span class="text-sm font-semibold text-slate-700 mr-1">
-                  Lägg till händelse:
-                </span>
-                <button
-                  id="btn-add-program"
-                  type="button"
-                  class="px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs sm:text-sm font-semibold hover:bg-amber-600 transition-colors cursor-pointer"
-                >
-                  + Programpunkt
-                </button>
-                <button
-                  id="btn-add-enter"
-                  type="button"
-                  class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition-colors cursor-pointer"
-                >
-                  + Person går på
-                </button>
-                <button
-                  id="btn-add-exit"
-                  type="button"
-                  class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-semibold hover:bg-rose-700 transition-colors cursor-pointer"
-                >
-                  + Person går av
-                </button>
+              <!-- Snabbknappar för samtliga 6 händelsetyper + auto-toggle -->
+              <div class="p-3.5 mb-5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-semibold text-slate-700 mr-1">
+                    Lägg till:
+                  </span>
+                  <button
+                    type="button"
+                    data-quick-add="program"
+                    class="px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs sm:text-sm font-semibold hover:bg-amber-600 transition-colors cursor-pointer"
+                  >
+                    + Programpunkt
+                  </button>
+                  <button
+                    type="button"
+                    data-quick-add="pause"
+                    class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs sm:text-sm font-semibold hover:bg-blue-700 transition-colors cursor-pointer"
+                  >
+                    + Paus
+                  </button>
+                  <button
+                    type="button"
+                    data-quick-add="film"
+                    class="px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs sm:text-sm font-semibold hover:bg-red-700 transition-colors cursor-pointer"
+                  >
+                    + Film/Bumper
+                  </button>
+                  <button
+                    type="button"
+                    data-quick-add="interactivity"
+                    class="px-3.5 py-2 rounded-xl bg-green-600 text-white text-xs sm:text-sm font-semibold hover:bg-green-700 transition-colors cursor-pointer"
+                  >
+                    + Interaktivitet
+                  </button>
+                  <button
+                    type="button"
+                    data-quick-add="enter"
+                    class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition-colors cursor-pointer"
+                  >
+                    + Person på
+                  </button>
+                  <button
+                    type="button"
+                    data-quick-add="exit"
+                    class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-semibold hover:bg-rose-700 transition-colors cursor-pointer"
+                  >
+                    + Person av
+                  </button>
+                </div>
+
+                <div class="pt-2.5 border-t border-slate-200/80 flex items-center justify-between gap-3">
+                  <label class="inline-flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer select-none">
+                    <input
+                      id="chk-auto-transitions"
+                      type="checkbox"
+                      ${appData.autoTransitions ? 'checked' : ''}
+                      class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                    />
+                    <span>Lägg till Person på / Person av automatiskt vid talarbyte</span>
+                  </label>
+                </div>
               </div>
 
               ${timelineHtml}
@@ -1730,15 +2324,21 @@
           </section>
         `;
 
-        document.getElementById('btn-add-program').addEventListener('click', function () {
-          handleQuickAddEvent('program');
+        // Snabbknappar för att lägga till händelser
+        stepContainerEl.querySelectorAll('button[data-quick-add]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            handleQuickAddEvent(btn.getAttribute('data-quick-add'));
+          });
         });
-        document.getElementById('btn-add-enter').addEventListener('click', function () {
-          handleQuickAddEvent('enter');
-        });
-        document.getElementById('btn-add-exit').addEventListener('click', function () {
-          handleQuickAddEvent('exit');
-        });
+
+        // Toggle för automatiska talarbyten
+        const chkAutoEl = document.getElementById('chk-auto-transitions');
+        if (chkAutoEl) {
+          chkAutoEl.addEventListener('change', function () {
+            appData.autoTransitions = chkAutoEl.checked;
+            persistData();
+          });
+        }
 
         // Expand / kollapsa inline-redigering
         stepContainerEl.querySelectorAll('button[data-toggle-expand]').forEach(function (btn) {
@@ -1755,6 +2355,7 @@
             const idx = Number(btn.getAttribute('data-move-up'));
             if (idx <= 0) return;
             const moved = appData.events.splice(idx, 1)[0];
+            moved.autoGenerated = false;
             appData.events.splice(idx - 1, 0, moved);
             persistData();
             renderStep3();
@@ -1766,6 +2367,7 @@
             const idx = Number(btn.getAttribute('data-move-down'));
             if (idx >= appData.events.length - 1) return;
             const moved = appData.events.splice(idx, 1)[0];
+            moved.autoGenerated = false;
             appData.events.splice(idx + 1, 0, moved);
             persistData();
             renderStep3();
@@ -1786,16 +2388,16 @@
           });
         });
 
-        // Inline input-fält (uppdaterar data utan att störa skrivfokus)
+        // Inline input-fält
         stepContainerEl.querySelectorAll('input[data-ev-field]').forEach(function (inp) {
           inp.addEventListener('input', function () {
             const id = inp.getAttribute('data-ev-id');
             const field = inp.getAttribute('data-ev-field');
             appData.events = appData.events.map(function (ev) {
               if (ev.id !== id) return ev;
-              const patch = {};
+              const patch = { autoGenerated: false };
               patch[field] =
-                field === 'durationMinutes'
+                field === 'duration'
                   ? Math.max(0, Number(inp.value) || 0)
                   : inp.value;
               return Object.assign({}, ev, patch);
@@ -1818,54 +2420,71 @@
         });
 
         // Byt mellan Person går på / Person går av
-        stepContainerEl.querySelectorAll('select[data-ev-action]').forEach(function (sel) {
+        stepContainerEl.querySelectorAll('select[data-ev-transition-type]').forEach(function (sel) {
           sel.addEventListener('change', function () {
-            const id = sel.getAttribute('data-ev-action');
-            const nextAct = sel.value;
+            const id = sel.getAttribute('data-ev-transition-type');
+            const nextType = sel.value;
             appData.events = appData.events.map(function (ev) {
               if (ev.id !== id) return ev;
-              const names = (ev.speakerIds || [])
-                .map(function (sid) {
-                  return appData.participants.find(function (p) { return p.id === sid; });
-                })
-                .filter(Boolean)
-                .map(function (p) { return p.name.split(' ')[0]; });
-              const prefix = names.length > 0 ? names.join(' + ') : 'Deltagare';
-              const suggested = nextAct === 'enter' ? `${prefix} på` : `${prefix} av`;
-              return Object.assign({}, ev, { action: nextAct, title: suggested });
+              const suggested = formatTransitionTitle(
+                ev.participantIds || [],
+                nextType,
+                appData.participants
+              );
+              return Object.assign({}, ev, {
+                type: nextType,
+                title: suggested,
+                autoGenerated: false,
+              });
             });
             persistData();
             renderStep3();
           });
         });
 
-        // Klickbara deltagarchips
+        // Klickbara deltagarchips (med automatisk uppdatering av Person av / Person på på Programpunkt!)
         stepContainerEl.querySelectorAll('button[data-toggle-speaker]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             const evId = btn.getAttribute('data-toggle-speaker');
             const speakerId = btn.getAttribute('data-speaker-id');
+            let targetEventType = null;
+
             appData.events = appData.events.map(function (ev) {
               if (ev.id !== evId) return ev;
-              const current = ev.speakerIds || [];
+              targetEventType = ev.type;
+              const current = ev.participantIds || [];
               const nextSpeakers = current.includes(speakerId)
                 ? current.filter(function (id) { return id !== speakerId; })
                 : current.concat([speakerId]);
 
               let nextTitle = ev.title;
-              if (ev.type === 'enter_exit') {
-                const names = nextSpeakers
-                  .map(function (id) {
-                    return appData.participants.find(function (p) { return p.id === id; });
-                  })
-                  .filter(Boolean)
-                  .map(function (p) { return p.name.split(' ')[0]; });
-                const label = names.length > 0 ? names.join(' + ') : 'Deltagare';
-                nextTitle = ev.action === 'enter' ? `${label} på` : `${label} av`;
+              let nextAutoGen = ev.autoGenerated;
+              if (ev.type === 'enter' || ev.type === 'exit') {
+                nextTitle = formatTransitionTitle(nextSpeakers, ev.type, appData.participants);
+                nextAutoGen = false;
               }
 
-              return Object.assign({}, ev, { speakerIds: nextSpeakers, title: nextTitle });
+              return Object.assign({}, ev, {
+                participantIds: nextSpeakers,
+                title: nextTitle,
+                autoGenerated: nextAutoGen,
+              });
             });
+
+            // Om deltagare ändrades på en Programpunkt och automatiska övergångar är på,
+            // synka Person går av / Person går på automatiskt!
+            if (targetEventType === 'program' && appData.autoTransitions) {
+              const syncResult = syncTransitionsAroundProgram(
+                appData.events,
+                evId,
+                appData.participants,
+                appData.autoTransitions
+              );
+              appData.events = syncResult.events;
+            }
+
             persistData();
+            renderStepper();
             renderStep3();
           });
         });
@@ -1913,6 +2532,7 @@
             uiState.draggedIndex = null;
             if (fromIdx === null || fromIdx === idx) return;
             const moved = appData.events.splice(fromIdx, 1)[0];
+            moved.autoGenerated = false;
             appData.events.splice(idx, 0, moved);
             persistData();
             renderStep3();
@@ -1926,7 +2546,7 @@
       }
 
       // -----------------------------------------------------------------------
-      // 9. STEG 4: GRANSKA & EXPORTERA
+      // 11. STEG 4: GRANSKA & EXPORTERA
       // -----------------------------------------------------------------------
       function renderStep4() {
         const b = appData.brief;
@@ -1949,26 +2569,27 @@
               </tr>`
             : analysis.computedEvents
                 .map(function (ev) {
-                  const isProgram = ev.type === 'program';
-                  const rowClass = isProgram
-                    ? 'excel-prog'
-                    : ev.action === 'enter'
-                      ? 'excel-enter'
-                      : 'excel-exit';
+                  const isTimed = ev.meta.timed;
+                  const rowClass = ev.meta.excelClass;
                   const namesStr = ev.speakers
                     .map(function (s) { return s.name; })
                     .join(', ');
+                  const micCellClass = ev.autoMicText
+                    ? ev.type === 'exit'
+                      ? 'excel-exit'
+                      : 'excel-mic-cell'
+                    : rowClass;
 
                   return `
                     <tr>
-                      <td class="${rowClass}">${isProgram ? escapeHtml(ev.startFormatted) : ''}</td>
-                      <td class="${rowClass}">${isProgram ? escapeHtml(ev.endFormatted) : ''}</td>
-                      <td class="${rowClass}">${isProgram ? ev.durationMin : ''}</td>
+                      <td class="${rowClass}">${isTimed ? escapeHtml(ev.startFormatted) : ''}</td>
+                      <td class="${rowClass}">${isTimed ? escapeHtml(ev.endFormatted) : ''}</td>
+                      <td class="${rowClass}">${isTimed ? ev.durationMin : ''}</td>
                       <td class="${rowClass}" style="font-weight: 700;">${escapeHtml(ev.title)}</td>
                       <td class="${rowClass}">${escapeHtml(namesStr)}</td>
-                      <td class="${rowClass}">${isProgram ? escapeHtml(ev.material || '') : ''}</td>
-                      <td class="${isProgram ? 'excel-mic-cell' : rowClass}">${escapeHtml(ev.autoMicText)}</td>
-                      <td class="${isProgram ? '' : rowClass}">${escapeHtml(ev.extraNote || '')}</td>
+                      <td class="${rowClass}">${isTimed ? escapeHtml(ev.material || '') : ''}</td>
+                      <td class="${micCellClass}" style="${ev.autoMicText ? 'font-weight: 700;' : ''}">${escapeHtml(ev.autoMicText)}</td>
+                      <td class="${isTimed ? '' : rowClass}">${escapeHtml(ev.techNote || '')}</td>
                     </tr>
                   `;
                 })
@@ -2000,7 +2621,7 @@
               }`
             : '';
           const col3 = p ? `${idx + 1}. ${p.name}` : `${idx + 1}. `;
-          const col5 = p ? [p.organization, p.role].filter(Boolean).join(' – ') : '';
+          const col5 = p ? [p.organization, p.title].filter(Boolean).join(' – ') : '';
           const col6 = p && p.mode === 'remote' ? p.email || '' : '';
           const col7 = p && p.mode === 'remote' ? p.mobile || '' : '';
 
@@ -2076,14 +2697,14 @@
                         Ändra
                       </button>
                     </div>
-                    <div class="text-sm font-bold text-slate-900 truncate" title="${escapeHtml(b.handler || '')}">
-                      ${escapeHtml(b.handler || 'Ej angiven')}
+                    <div class="text-sm font-bold text-slate-900 truncate" title="${escapeHtml(b.organizer || '')}">
+                      ${escapeHtml(b.organizer || 'Ej angiven')}
                     </div>
                     <div class="text-xs text-slate-600 truncate mt-0.5" title="${escapeHtml(handlerContactStr)}">
                       ${escapeHtml(handlerContactStr)}
                     </div>
                     <div class="text-[11px] text-slate-500 mt-0.5">
-                      Chatt: ${escapeHtml(b.chatEnabled)} · Inspelning: ${escapeHtml(b.recordingAvailable)}
+                      Chatt: ${escapeHtml(b.chatEnabled)} · Inspelning: ${escapeHtml(b.recordingDuration)}
                     </div>
                   </div>
 
@@ -2118,7 +2739,7 @@
                       </button>
                     </div>
                     <div class="text-sm font-bold text-slate-900 tabular-nums">
-                      ${analysis.programCount} programpunkter
+                      ${analysis.timedCount} tidsatta block
                     </div>
                     <div class="text-xs text-slate-600 tabular-nums mt-0.5">
                       Slut ${analysis.scheduledEndFormatted} (planerat ${escapeHtml(b.endTime || '')})
@@ -2151,7 +2772,7 @@
                       <tr>
                         <th colspan="3" class="excel-banner"></th>
                         <th colspan="5" class="excel-banner" style="font-size: 18px;">
-                          ${escapeHtml(b.templateTitle || 'Quickchannel körschema på 4F')}
+                          ${escapeHtml(FIXED_TEMPLATE_HEADER)}
                         </th>
                       </tr>
                       <tr>
@@ -2179,10 +2800,10 @@
                       </tr>
                       <tr>
                         <td colspan="2">${escapeHtml(b.phone || '–')}</td>
-                        <td colspan="2">${escapeHtml(b.handler || '–')}</td>
+                        <td colspan="2">${escapeHtml(b.organizer || '–')}</td>
                         <td>${escapeHtml(b.email || '–')}</td>
                         <td>${escapeHtml(b.chatEnabled)}</td>
-                        <td colspan="2">${escapeHtml(b.recordingAvailable)}</td>
+                        <td colspan="2">${escapeHtml(b.recordingDuration)}</td>
                       </tr>
                       <tr>
                         <th class="excel-th" style="width: 64px;">Start</th>
@@ -2216,7 +2837,8 @@
 
         stepContainerEl.querySelectorAll('button[data-jump-step]').forEach(function (btn) {
           btn.addEventListener('click', function () {
-            uiState.activeStep = Number(btn.getAttribute('data-jump-step'));
+            appData.step = Number(btn.getAttribute('data-jump-step'));
+            persistData();
             renderAll();
             window.scrollTo({ top: 0, behavior: 'smooth' });
           });
@@ -2228,7 +2850,7 @@
       }
 
       // -----------------------------------------------------------------------
-      // 10. CSV-RESERVEXPORT & FULLSTÄNDIG .XLSX-EXPORT (3 FLIKAR)
+      // 12. CSV-RESERVEXPORT & FULLSTÄNDIG .XLSX-EXPORT (3 FLIKAR)
       // -----------------------------------------------------------------------
       function exportFallbackCsv() {
         const b = appData.brief;
@@ -2237,14 +2859,13 @@
         const analysis = analyzeScheduleAndMics(b, appData.participants, appData.events);
 
         const rows = [
-          [b.templateTitle || 'Quickchannel körschema på 4F'],
-          ['Namn på sändning (som publicerad)', b.title || ''],
+          [FIXED_TEMPLATE_HEADER],
           ['Datum och sändningstid', `${swedishDateTimeText} (${plannedDuration.humanText})`],
-          ['Ansvarig handläggare', b.handler || ''],
+          ['Ansvarig handläggare', b.organizer || ''],
           ['Telefonnummer', b.phone || ''],
           ['Mailadress', b.email || ''],
           ['Chattfunktion (Ja/Nej)', b.chatEnabled],
-          ['Ska inspelning vara tillgänglig? Hur länge?', b.recordingAvailable],
+          ['Ska inspelning vara tillgänglig? Hur länge?', b.recordingDuration],
           [],
           [
             'Start',
@@ -2259,15 +2880,16 @@
         ];
 
         analysis.computedEvents.forEach(function (ev) {
+          const isTimed = ev.meta.timed;
           rows.push([
-            ev.type === 'program' ? ev.startFormatted : '',
-            ev.type === 'program' ? ev.endFormatted : '',
-            ev.type === 'program' ? String(ev.durationMin) : '',
+            isTimed ? ev.startFormatted : '',
+            isTimed ? ev.endFormatted : '',
+            isTimed ? String(ev.durationMin) : '',
             ev.title || '',
             ev.speakers.map(function (s) { return s.name; }).join(', '),
-            ev.type === 'program' ? ev.material || '' : '',
+            isTimed ? ev.material || '' : '',
             ev.autoMicText || '',
-            ev.extraNote || '',
+            ev.techNote || '',
           ]);
         });
 
@@ -2285,13 +2907,9 @@
 
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
-        const cleanTitle = (b.title || 'Korschema')
-          .trim()
-          .replace(/[\\/:*?"<>|]+/g, '')
-          .replace(/\s+/g, '_');
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${cleanTitle}_${b.date || 'schema'}.csv`;
+        a.download = `Korschema_${b.date || 'schema'}.csv`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -2302,7 +2920,7 @@
       async function handleExportExcel() {
         uiState.exportingXlsx = true;
         renderBottomNav();
-        if (uiState.activeStep === 4) {
+        if (appData.step === 4) {
           const topBtn = document.getElementById('btn-export-xlsx-top');
           if (topBtn) {
             topBtn.disabled = true;
@@ -2331,25 +2949,19 @@
           const headerFill = {
             type: 'pattern',
             pattern: 'solid',
-            fgColor: { argb: 'FF595959' }, // Mörkgrå (#595959)
+            fgColor: { argb: 'FF595959' },
           };
 
           const progFill = {
             type: 'pattern',
             pattern: 'solid',
-            fgColor: { argb: 'FFFAC090' }, // Ljusorange (#FAC090)
+            fgColor: { argb: 'FFFAC090' },
           };
 
           const enterFill = {
             type: 'pattern',
             pattern: 'solid',
-            fgColor: { argb: 'FFD8E4BC' }, // Ljusgrön (#D8E4BC)
-          };
-
-          const exitFill = {
-            type: 'pattern',
-            pattern: 'solid',
-            fgColor: { argb: 'FFE6B8B7' }, // Ljusröd (#E6B8B7)
+            fgColor: { argb: 'FFD8E4BC' },
           };
 
           const whiteFill = {
@@ -2377,7 +2989,6 @@
             { width: 38 },
           ];
 
-          // Rad 1-3: Mörkgrå banner (#595959)
           ws1.getRow(1).height = 10;
           ws1.getRow(2).height = 32;
           ws1.getRow(3).height = 10;
@@ -2389,7 +3000,7 @@
           }
 
           const bannerCell = ws1.getCell('D2');
-          bannerCell.value = b.templateTitle || 'Quickchannel körschema på 4F';
+          bannerCell.value = FIXED_TEMPLATE_HEADER;
           bannerCell.font = { name: 'Calibri', size: 18, bold: true, color: { argb: 'FFFFFFFF' } };
           bannerCell.alignment = { vertical: 'middle', horizontal: 'left' };
 
@@ -2443,10 +3054,10 @@
           ws1.mergeCells('C7:D7');
           ws1.mergeCells('G7:H7');
           ws1.getCell('A7').value = b.phone || '';
-          ws1.getCell('C7').value = b.handler || '';
+          ws1.getCell('C7').value = b.organizer || '';
           ws1.getCell('E7').value = b.email || '';
           ws1.getCell('F7').value = b.chatEnabled || 'Ja';
-          ws1.getCell('G7').value = b.recordingAvailable || 'Ja, 30 dagar';
+          ws1.getCell('G7').value = b.recordingDuration || 'Ja, 30 dagar';
 
           ws1.getCell('F7').dataValidation = {
             type: 'list',
@@ -2494,8 +3105,14 @@
             const row = ws1.getRow(rowCursor);
             row.height = 26;
             const namesText = ev.speakers.map(function (s) { return s.name; }).join(', ');
+            const isTimed = ev.meta.timed;
+            const rowFill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: ev.meta.excelArgb },
+            };
 
-            if (ev.type === 'program') {
+            if (isTimed) {
               const sFrac = ((((ev.startMin || 0) % 1440) + 1440) % 1440) / 1440;
               const eFrac = ((((ev.endMin || 0) % 1440) + 1440) % 1440) / 1440;
               const dFrac = ev.durationMin / 1440;
@@ -2516,27 +3133,26 @@
               ws1.getCell(rowCursor, 5).value = namesText;
               ws1.getCell(rowCursor, 6).value = ev.material || '';
               ws1.getCell(rowCursor, 7).value = ev.autoMicText || '';
-              ws1.getCell(rowCursor, 8).value = ev.extraNote || '';
+              ws1.getCell(rowCursor, 8).value = ev.techNote || '';
 
               for (let c = 1; c <= 8; c++) {
                 const cell = ws1.getCell(rowCursor, c);
                 cell.border = thinBorder;
-                cell.font = c === 4 || c === 7 ? boldFont : bodyFont;
+                cell.font = c === 4 || (c === 7 && ev.autoMicText) ? boldFont : bodyFont;
                 cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
-                if (c === 7) {
-                  cell.fill = enterFill; // Ljusgrön fyllning #D8E4BC i kolumn G för MIK
+                if (c === 7 && ev.autoMicText) {
+                  cell.fill = enterFill;
                 } else if (c === 8) {
                   cell.fill = whiteFill;
                 } else {
-                  cell.fill = progFill; // Ljusorange fyllning #FAC090
+                  cell.fill = rowFill;
                 }
               }
             } else {
-              const rowFill = ev.action === 'enter' ? enterFill : exitFill;
               ws1.getCell(rowCursor, 4).value = ev.title || '';
               ws1.getCell(rowCursor, 5).value = namesText;
               ws1.getCell(rowCursor, 7).value = ev.autoMicText || '';
-              ws1.getCell(rowCursor, 8).value = ev.extraNote || '';
+              ws1.getCell(rowCursor, 8).value = ev.techNote || '';
 
               for (let c = 1; c <= 8; c++) {
                 const cell = ws1.getCell(rowCursor, c);
@@ -2568,7 +3184,7 @@
             rowCursor += 1;
           }
 
-          // Deltagartabell under buffert-raderna (utan teknikgenomgång!)
+          // Deltagartabell under buffert-raderna (utan teknikgenomgång)
           rowCursor += 1;
           ws1.getRow(rowCursor).height = 30;
           ws1.mergeCells(rowCursor, 1, rowCursor, 2);
@@ -2606,7 +3222,7 @@
                 p.mode === 'studio' && p.assignedMic ? ` (${p.assignedMic})` : '';
               ws1.getCell(rowCursor, 1).value = `${modeLabel}${micTag}`;
               ws1.getCell(rowCursor, 3).value = `${idx + 1}. ${p.name}`;
-              ws1.getCell(rowCursor, 5).value = [p.organization, p.role].filter(Boolean).join(' – ');
+              ws1.getCell(rowCursor, 5).value = [p.organization, p.title].filter(Boolean).join(' – ');
               ws1.getCell(rowCursor, 6).value = p.mode === 'remote' ? p.email || '' : '';
               ws1.getCell(rowCursor, 7).value = p.mode === 'remote' ? p.mobile || '' : '';
             } else {
@@ -2654,10 +3270,10 @@
           const planningTips = [
             ['1. Tydligt syfte och målgrupp', 'Definiera vad tittarna ska ta med sig efter sändningen och anpassa språk, nivå och exempel efter målgruppen.'],
             ['2. Håll tempot och variera formatet', 'Växla mellan korta presentationer, samtal och konkreta exempel. Undvik långa monologer utan paus eller byte.'],
-            ['3. Tydlig roll för moderatorn', 'Moderatorn leder tittarna genom programmet, introducerar medverkande, håller tiden och fångar upp frågor.'],
+            ['3. Tydlig titel och ansvar för moderatorn', 'Moderatorn leder tittarna genom programmet, introducerar medverkande, håller tiden och fångar upp frågor.'],
             ['4. Planera in- och utgångar i studion', 'Lägg in tydliga rader för när personer går på och av så att ljud- och bildproducent kan förbereda byten smidigt.'],
             ['5. Presentationsmaterial i god tid', 'Samla PowerPoint-bilder och eventuella Menti-moment i en gemensam presentation i 16:9-format med stor, tydlig text.'],
-            ['6. Teknikgenomgång för distansgäster', 'Säkerställ att medverkande på distans har testat ljud, kamera, ljus och uppkoppling inför sändningen.'],
+            ['6. Ljud- och bildtest för distansgäster', 'Säkerställ att medverkande på distans har testat ljud, kamera, ljus och uppkoppling inför sändningen.'],
             ['7. Lägg in luft i körschemat', 'Planera med marginaler så att sändningen hinner rundas av i tid utan stress i slutet.'],
           ];
 
@@ -2782,12 +3398,7 @@
             type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
           });
           const url = URL.createObjectURL(blob);
-
-          const cleanTitle = (b.title || 'Korschema')
-            .trim()
-            .replace(/[\\/:*?"<>|]+/g, '')
-            .replace(/\s+/g, '_');
-          const fileName = `${cleanTitle}_${b.date || 'schema'}.xlsx`;
+          const fileName = `Korschema_${b.date || 'schema'}.xlsx`;
 
           const a = document.createElement('a');
           a.href = url;
@@ -2804,7 +3415,7 @@
         } finally {
           uiState.exportingXlsx = false;
           renderBottomNav();
-          if (uiState.activeStep === 4) {
+          if (appData.step === 4) {
             const topBtn = document.getElementById('btn-export-xlsx-top');
             if (topBtn) {
               topBtn.disabled = false;
@@ -2815,18 +3426,17 @@
       }
 
       // -----------------------------------------------------------------------
-      // 11. HUVUDRENDERING
+      // 13. HUVUDRENDERING
       // -----------------------------------------------------------------------
       function renderAll() {
         renderStepper();
-        if (uiState.activeStep === 1) renderStep1();
-        else if (uiState.activeStep === 2) renderStep2();
-        else if (uiState.activeStep === 3) renderStep3();
+        if (appData.step === 1) renderStep1();
+        else if (appData.step === 2) renderStep2();
+        else if (appData.step === 3) renderStep3();
         else renderStep4();
         renderBottomNav();
       }
 
-      // Starta direkt när DOM är redo (utan externa ramverk)
       renderAll();
     })();
   </script>
