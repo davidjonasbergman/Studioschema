@@ -4,31 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Körschema Studio</title>
-
-  <!-- Asynkron laddning av ExcelJS så att gränssnittet visas omedelbart -->
-  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
-
+  <!-- Asynkron laddning av ExcelJS så att gränssnittet visas direkt -->
+  <script defer src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
     :root {
       --bg-canvas: #F5F5F7;
-      --bg-surface: #FFFFFF;
+      --bg-card: #FFFFFF;
       --bg-subtle: #FBFBFD;
       --bg-pill-track: rgba(118, 118, 128, 0.12);
       --border-hairline: #E5E5EA;
-      --border-strong: #D1D1D6;
+      --border-control: #D2D2D7;
       --text-primary: #1D1D1F;
       --text-secondary: #6E6E73;
       --text-tertiary: #8E8E93;
       --accent-blue: #0071E3;
       --accent-blue-hover: #0077ED;
-      --accent-blue-soft: rgba(0, 113, 227, 0.08);
+      --accent-blue-soft: rgba(0, 113, 227, 0.09);
       --danger-red: #FF3B30;
       --danger-red-soft: rgba(255, 59, 48, 0.08);
-      --radius-card: 12px;
-      --radius-control: 9px;
+      --radius-card: 14px;
+      --radius-control: 10px;
       --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04);
-      --shadow-pill: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
-      --font-sans: 'Avenir Next LT Pro', 'Avenir Next', 'Avenir', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+      --shadow-pill: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-popover: 0 18px 40px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.05);
+      --font-sans: 'Avenir Next', 'Avenir', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
     }
 
     *,
@@ -59,90 +58,107 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Frostat sidhuvud */
+    /* =====================================================================
+       FROSTAT SIDHUVUD
+       ===================================================================== */
     .glass-header {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.84);
+      background: rgba(255, 255, 255, 0.86);
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
       border-bottom: 1px solid var(--border-hairline);
     }
 
-    .header-container {
-      max-width: 980px;
+    .header-inner {
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 0.85rem 1.25rem;
+      padding: 0.72rem 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 0.75rem;
     }
 
-    .header-top-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
+    @media (max-width: 880px) {
+      .header-inner {
+        grid-template-columns: 1fr;
+        gap: 0.55rem;
+      }
+      .header-left {
+        justify-content: space-between;
+      }
+      .header-right {
+        justify-content: flex-end;
+      }
     }
 
     .header-left {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.55rem;
       min-width: 0;
-      flex: 1;
+    }
+
+    .header-center {
+      display: flex;
+      justify-content: center;
     }
 
     .header-right {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
-      flex-shrink: 0;
+      justify-content: flex-end;
+      gap: 0.55rem;
     }
 
-    .app-wordmark {
+    .app-brand {
       display: inline-flex;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.6rem;
       background: none;
       border: none;
       padding: 0;
       cursor: pointer;
       color: var(--text-primary);
       text-align: left;
-    }
-
-    .app-icon-dot {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: linear-gradient(145deg, #1D1D1F 0%, #3A3A3C 100%);
-      color: #FFFFFF;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
     }
 
-    .app-title-text {
-      font-size: 1.05rem;
+    .brand-title-stack {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .app-brand-name {
+      font-size: 1rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text-primary);
     }
 
+    .app-brand-sub {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
     .draft-title-inline {
-      font-size: 0.96rem;
+      font-size: 0.92rem;
       font-weight: 600;
       letter-spacing: -0.015em;
       color: var(--text-primary);
       background: transparent;
       border: 1px solid transparent;
-      border-radius: 7px;
+      border-radius: 8px;
       padding: 0.25rem 0.5rem;
-      min-width: 140px;
-      max-width: 360px;
-      transition: background-color 150ms ease, border-color 150ms ease;
+      min-width: 110px;
+      max-width: 220px;
+      width: 100%;
+      transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
     }
 
     .draft-title-inline:hover {
@@ -156,57 +172,129 @@
       box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.16);
     }
 
-    .save-indicator {
+    /* Apple-sökfält i sidhuvudet på startsidan */
+    .home-search-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 285px;
+      max-width: 100%;
+    }
+
+    @media (max-width: 880px) {
+      .home-search-pill {
+        width: 100%;
+      }
+    }
+
+    .home-search-icon {
+      position: absolute;
+      left: 0.72rem;
+      color: var(--text-tertiary);
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .home-search-input {
+      width: 100%;
+      background: rgba(118, 118, 128, 0.1);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 0.4rem 2rem 0.4rem 2.1rem;
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .home-search-input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .home-search-input:hover {
+      background: rgba(118, 118, 128, 0.14);
+    }
+
+    .home-search-input:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.16);
+    }
+
+    .home-search-clear {
+      position: absolute;
+      right: 0.45rem;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(118, 118, 128, 0.28);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 120ms ease;
+    }
+
+    .home-search-clear:hover {
+      background: rgba(118, 118, 128, 0.45);
+    }
+
+    .save-status-pill {
       display: inline-flex;
       align-items: center;
       gap: 0.38rem;
       font-size: 0.78rem;
       font-weight: 500;
       color: var(--text-secondary);
-      padding: 0.2rem 0.45rem;
+      white-space: nowrap;
     }
 
-    .save-dot {
+    .save-green-dot {
       width: 6px;
       height: 6px;
       border-radius: 50%;
       background-color: #34C759;
+      flex-shrink: 0;
     }
 
-    /* Apple Segmented Control för stegflödet */
-    .segmented-nav-wrap {
-      margin-top: 0.75rem;
-    }
-
+    /* Apple Segmented Control för de 4 stegen */
     .apple-segmented-track {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      display: inline-grid;
+      grid-template-columns: repeat(4, minmax(0, auto));
       background: var(--bg-pill-track);
       padding: 3px;
       border-radius: 10px;
       gap: 2px;
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 540px) {
       .apple-segmented-track {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
       }
     }
 
     .apple-seg-tab {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.4rem;
+      gap: 0.38rem;
       border: none;
       background: transparent;
       color: var(--text-secondary);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 500;
-      padding: 0.42rem 0.65rem;
-      border-radius: 7.5px;
+      padding: 0.38rem 0.72rem;
+      border-radius: 8px;
       cursor: pointer;
-      transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+      white-space: nowrap;
+      transition: color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
     }
 
     .apple-seg-tab:hover {
@@ -220,7 +308,7 @@
       box-shadow: var(--shadow-pill);
     }
 
-    .seg-badge {
+    .seg-count-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -228,41 +316,58 @@
       height: 18px;
       padding: 0 5px;
       border-radius: 999px;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 600;
       background: rgba(0, 0, 0, 0.06);
       color: var(--text-secondary);
     }
 
-    .apple-seg-tab.active .seg-badge {
+    .apple-seg-tab.active .seg-count-badge {
       background: var(--accent-blue-soft);
       color: var(--accent-blue);
     }
 
-    /* Tunn 2px progresslinje */
-    .progress-hairline {
+    /* Tunn 2px progresslinje i nederkant av sidhuvudet */
+    .header-progress-track {
       height: 2px;
       width: 100%;
-      background: transparent;
+      background: rgba(0, 0, 0, 0.04);
       overflow: hidden;
     }
 
-    .progress-hairline-fill {
+    .header-progress-fill {
       height: 100%;
       background: var(--accent-blue);
       transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Huvudbehållare */
-    .main-container {
-      max-width: 980px;
+    /* =====================================================================
+       HUVUDYTA & CONTAINERS
+       ===================================================================== */
+    .main-stage {
+      max-width: 1040px;
       width: 100%;
       margin: 0 auto;
-      padding: 1.75rem 1.25rem 5rem;
+      padding: 1.75rem 1.25rem 5.5rem;
       flex: 1;
     }
 
-    @keyframes stepFadeIn {
+    .container-760 {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .container-820 {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .container-960 {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    @keyframes viewFadeIn {
       from {
         opacity: 0;
         transform: translateY(5px);
@@ -274,33 +379,32 @@
     }
 
     .view-enter {
-      animation: stepFadeIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: viewFadeIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    /* Kort & grupperade listor */
     .surface-card {
-      background: var(--bg-surface);
+      background: var(--bg-card);
       border: 1px solid var(--border-hairline);
       border-radius: var(--radius-card);
       box-shadow: var(--shadow-card);
     }
 
-    .section-heading {
-      font-size: 1.35rem;
+    .page-title {
+      font-size: 1.45rem;
       font-weight: 700;
       letter-spacing: -0.022em;
       color: var(--text-primary);
       margin: 0;
     }
 
-    .section-subtitle {
+    .page-subtitle {
       font-size: 0.9rem;
       color: var(--text-secondary);
       margin: 0.25rem 0 0;
     }
 
-    .group-title {
-      font-size: 0.78rem;
+    .section-group-label {
+      font-size: 0.77rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -308,7 +412,9 @@
       margin: 0 0 0.55rem 0.25rem;
     }
 
-    /* Formulärkontroller */
+    /* =====================================================================
+       FORMULÄRKONTROLLER & KNAPPAR
+       ===================================================================== */
     .field-label {
       display: block;
       font-size: 0.8125rem;
@@ -322,12 +428,12 @@
     .apple-textarea {
       width: 100%;
       background: #FFFFFF;
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border-control);
       border-radius: var(--radius-control);
       padding: 0.55rem 0.75rem;
       font-size: 0.925rem;
       color: var(--text-primary);
-      transition: border-color 150ms ease, box-shadow 150ms ease;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
     }
 
     .apple-input::placeholder,
@@ -343,12 +449,11 @@
       box-shadow: 0 0 0 3.5px rgba(0, 113, 227, 0.16);
     }
 
-    /* Inline segmenterat val */
     .inline-segmented {
       display: inline-flex;
       background: var(--bg-pill-track);
       padding: 3px;
-      border-radius: 9px;
+      border-radius: var(--radius-control);
       gap: 2px;
     }
 
@@ -359,7 +464,7 @@
       font-size: 0.84rem;
       font-weight: 500;
       padding: 0.38rem 0.9rem;
-      border-radius: 7px;
+      border-radius: 8px;
       cursor: pointer;
       transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
     }
@@ -375,20 +480,19 @@
       box-shadow: var(--shadow-pill);
     }
 
-    /* Knappar i Apple-stil */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.4rem;
-      border-radius: 999px;
+      border-radius: var(--radius-control);
       font-size: 0.86rem;
       font-weight: 500;
       padding: 0.52rem 1.05rem;
       border: 1px solid transparent;
       cursor: pointer;
       user-select: none;
-      transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease;
+      transition: transform 110ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease;
     }
 
     .btn:active:not(:disabled) {
@@ -413,7 +517,7 @@
     .btn-secondary {
       background: #FFFFFF;
       color: var(--text-primary);
-      border-color: var(--border-strong);
+      border-color: var(--border-control);
     }
 
     .btn-secondary:hover:not(:disabled) {
@@ -445,7 +549,7 @@
     }
 
     .btn-icon-sq {
-      border-radius: 7px;
+      border-radius: 8px;
       padding: 0.3rem 0.5rem;
       font-size: 0.78rem;
     }
@@ -475,7 +579,7 @@
       }
     }
 
-    @media (max-width: 680px) {
+    @media (max-width: 660px) {
       .grid-2,
       .grid-3,
       .grid-4 {
@@ -483,7 +587,9 @@
       }
     }
 
-    /* Grupperad vit lista */
+    /* =====================================================================
+       GRUPPERADE LISTOR & KORT
+       ===================================================================== */
     .grouped-list {
       background: #FFFFFF;
       border: 1px solid var(--border-hairline);
@@ -522,7 +628,7 @@
     .row-left-cluster {
       display: flex;
       align-items: center;
-      gap: 0.7rem;
+      gap: 0.65rem;
       min-width: 0;
       flex: 1;
     }
@@ -530,8 +636,14 @@
     .row-right-cluster {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.35rem;
       flex-shrink: 0;
+    }
+
+    .row-expanded-panel {
+      padding: 1rem 1.15rem 1.15rem;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-hairline);
     }
 
     .status-dot {
@@ -541,129 +653,45 @@
       flex-shrink: 0;
     }
 
-    .row-expanded-panel {
-      padding: 1rem 1.15rem 1.15rem;
-      border-top: 1px solid var(--border-hairline);
-      background: var(--bg-subtle);
-      animation: stepFadeIn 160ms ease both;
+    /* Steg 3 Tidslinjekort */
+    .timeline-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
     }
 
-    /* Minimalistisk minutväljare */
-    .apple-stepper {
-      display: inline-flex;
-      align-items: center;
-      height: 38px;
+    .timeline-card {
       background: #FFFFFF;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-control);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
       overflow: hidden;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
     }
 
-    .apple-stepper:focus-within {
-      border-color: var(--accent-blue);
-      box-shadow: 0 0 0 3.5px rgba(0, 113, 227, 0.16);
+    .timeline-card:hover {
+      border-color: var(--border-control);
     }
 
-    .stepper-btn {
-      width: 34px;
-      height: 100%;
-      border: none;
-      background: transparent;
-      color: var(--text-primary);
-      font-size: 1rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color 120ms ease;
+    .timeline-card.is-expanded {
+      border-color: rgba(0, 113, 227, 0.35);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
     }
 
-    .stepper-btn:hover {
-      background: rgba(0, 0, 0, 0.05);
-    }
-
-    .stepper-btn:active {
-      background: rgba(0, 0, 0, 0.09);
-    }
-
-    .stepper-center {
-      display: flex;
-      align-items: center;
-      padding: 0 0.45rem;
-      border-left: 1px solid var(--border-hairline);
-      border-right: 1px solid var(--border-hairline);
-      height: 100%;
-    }
-
-    .stepper-input {
-      width: 40px;
-      border: none;
-      background: transparent;
-      text-align: right;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .stepper-input:focus {
-      outline: none;
-    }
-
-    .stepper-input::-webkit-outer-spin-button,
-    .stepper-input::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
-    .stepper-input {
-      -moz-appearance: textfield;
-    }
-
-    /* Snabbvalspiller i Körschema */
-    .add-pill-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.45rem;
-      margin-bottom: 1rem;
-    }
-
-    .add-pill-btn {
+    .ev-meta-badge {
       display: inline-flex;
       align-items: center;
-      gap: 0.42rem;
-      padding: 0.42rem 0.85rem;
+      padding: 0.14rem 0.52rem;
       border-radius: 999px;
-      background: #FFFFFF;
+      background: #F5F5F7;
       border: 1px solid var(--border-hairline);
-      box-shadow: var(--shadow-card);
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: var(--text-primary);
-      cursor: pointer;
-      transition: transform 120ms ease, border-color 140ms ease, background-color 140ms ease;
-    }
-
-    .add-pill-btn:hover {
-      border-color: var(--border-strong);
-      background: #FAFAFC;
-    }
-
-    .add-pill-btn:active {
-      transform: scale(0.98);
-    }
-
-    /* Tidsbalans-bricka i Körschema */
-    .time-balance-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      padding: 0.34rem 0.78rem;
-      border-radius: 999px;
-      background: #FFFFFF;
-      border: 1px solid var(--border-hairline);
-      box-shadow: var(--shadow-card);
-      font-size: 0.8rem;
+      font-size: 0.74rem;
       font-weight: 500;
       color: var(--text-secondary);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     /* Deltagar-pills i Programpunkt */
@@ -676,11 +704,11 @@
     .speaker-pill {
       display: inline-flex;
       align-items: center;
-      gap: 0.45rem;
-      padding: 0.4rem 0.78rem;
+      gap: 0.42rem;
+      padding: 0.38rem 0.78rem;
       border-radius: 999px;
       background: #FFFFFF;
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border-control);
       font-size: 0.83rem;
       font-weight: 500;
       color: var(--text-primary);
@@ -699,7 +727,9 @@
       font-weight: 600;
     }
 
-    /* Drag-and-drop */
+    /* =====================================================================
+       GPU-ACCELERERAD HELRADS DRAG-AND-DROP
+       ===================================================================== */
     body.dragging-active,
     body.dragging-active * {
       user-select: none !important;
@@ -715,7 +745,7 @@
       height: 26px;
       border-radius: 6px;
       color: var(--text-tertiary);
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       cursor: grab;
       touch-action: none;
       flex-shrink: 0;
@@ -735,35 +765,40 @@
       transition: none !important;
       will-change: transform;
       background: #FFFFFF !important;
-      border: 1px solid rgba(0, 113, 227, 0.4) !important;
-      border-radius: 12px !important;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14), 0 3px 10px rgba(0, 0, 0, 0.06) !important;
+      border: 1px solid rgba(0, 113, 227, 0.45) !important;
+      border-radius: var(--radius-card) !important;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.15), 0 4px 12px rgba(0, 0, 0, 0.06) !important;
     }
 
     .drag-drop-slot {
-      border: 1.5px dashed rgba(0, 113, 227, 0.45);
+      border: 1.5px dashed rgba(0, 113, 227, 0.48);
       background: rgba(0, 113, 227, 0.04);
-      border-radius: 10px;
-      margin: 4px 8px;
+      border-radius: var(--radius-card);
       display: flex;
       align-items: center;
       justify-content: center;
       color: var(--accent-blue);
       font-size: 0.78rem;
-      font-weight: 500;
+      font-weight: 600;
     }
 
-    /* Collapsible details med 28x28px cirkulär chevron-knapp */
-    .apple-details {
-      border-top: 1px solid var(--border-hairline);
-      margin-top: 1.25rem;
-      padding-top: 1rem;
+    /* =====================================================================
+       UTFÄLLBART KORT MED CIRKULÄR APPLE CHEVRON (STEG 1)
+       ===================================================================== */
+    .disclosure-card {
+      margin-top: 0.95rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
     }
 
-    .apple-details summary {
+    .disclosure-card summary {
       list-style: none;
       cursor: pointer;
-      font-size: 0.9rem;
+      padding: 0.95rem 1.35rem;
+      font-size: 0.92rem;
       font-weight: 600;
       color: var(--text-primary);
       display: flex;
@@ -772,7 +807,7 @@
       user-select: none;
     }
 
-    .apple-details summary::-webkit-details-marker {
+    .disclosure-card summary::-webkit-details-marker {
       display: none;
     }
 
@@ -786,64 +821,186 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, color 150ms ease;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease, color 140ms ease;
     }
 
-    .apple-details summary:hover .disclosure-circle {
+    .disclosure-card summary:hover .disclosure-circle,
+    .disclosure-circle:hover {
       background: #E5E5EA;
       color: var(--text-primary);
     }
 
-    .apple-details[open] .disclosure-circle {
+    .disclosure-card[open] .disclosure-circle {
       transform: rotate(180deg);
     }
 
-    /* Skräddarsydd Apple-tidväljare (Popover) */
-    .time-picker-field {
+    .disclosure-body {
+      padding: 0 1.35rem 1.25rem;
+    }
+
+    /* =====================================================================
+       SKRÄDDARSYDDA APPLE FROSTED-GLASS POPOVERS (DATUM & TID)
+       ===================================================================== */
+    .picker-field-wrap {
       position: relative;
     }
 
-    .time-pill-trigger {
+    .picker-pill-trigger {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: #FFFFFF;
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border-control);
       border-radius: var(--radius-control);
       padding: 0.52rem 0.75rem;
-      font-size: 0.94rem;
+      font-size: 0.93rem;
       font-weight: 600;
       color: var(--text-primary);
       cursor: pointer;
-      transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+      transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
     }
 
-    .time-pill-trigger:hover {
+    .picker-pill-trigger:hover {
       background: #FAFAFC;
     }
 
-    .time-pill-trigger.is-open,
-    .time-pill-trigger:focus {
+    .picker-pill-trigger.is-open,
+    .picker-pill-trigger:focus {
       outline: none;
       border-color: var(--accent-blue);
       box-shadow: 0 0 0 3.5px rgba(0, 113, 227, 0.16);
     }
 
-    .apple-time-popover {
+    .apple-glass-popover {
       position: absolute;
       top: calc(100% + 6px);
       left: 0;
       z-index: 65;
-      width: 224px;
       background: rgba(255, 255, 255, 0.92);
       backdrop-filter: saturate(180%) blur(22px);
       -webkit-backdrop-filter: saturate(180%) blur(22px);
       border: 1px solid var(--border-hairline);
-      border-radius: 14px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.05);
-      padding: 0.7rem;
-      animation: stepFadeIn 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-popover);
+      padding: 0.78rem;
+      animation: viewFadeIn 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Apple Datumväljare */
+    .apple-date-popover {
+      width: 288px;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.65rem;
+    }
+
+    .cal-month-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      text-transform: capitalize;
+    }
+
+    .cal-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .cal-nav-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(118, 118, 128, 0.1);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 120ms ease, transform 100ms ease;
+    }
+
+    .cal-nav-btn:hover {
+      background: rgba(118, 118, 128, 0.18);
+    }
+
+    .cal-nav-btn:active {
+      transform: scale(0.94);
+    }
+
+    .cal-weekdays-grid,
+    .cal-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 2px;
+      text-align: center;
+    }
+
+    .cal-weekday-cell {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      padding: 0.25rem 0;
+      text-transform: uppercase;
+    }
+
+    .cal-day-btn {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 1.5px solid transparent;
+      background: transparent;
+      border-radius: 50%;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 110ms ease, color 110ms ease, border-color 110ms ease;
+    }
+
+    .cal-day-btn:hover {
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    .cal-day-btn.is-outside {
+      color: var(--text-tertiary);
+      opacity: 0.5;
+    }
+
+    .cal-day-btn.is-today:not(.is-selected) {
+      border-color: rgba(0, 113, 227, 0.5);
+      color: var(--accent-blue);
+      font-weight: 700;
+    }
+
+    .cal-day-btn.is-selected {
+      background: var(--accent-blue);
+      color: #FFFFFF;
+      font-weight: 700;
+      opacity: 1;
+    }
+
+    .cal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.65rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    /* Apple Tidväljare (utan Timme/Minut-rubriker) */
+    .apple-time-popover {
+      width: 224px;
     }
 
     .time-popover-top {
@@ -857,7 +1014,7 @@
     }
 
     .time-exact-input {
-      width: 82px;
+      width: 84px;
       background: rgba(118, 118, 128, 0.1);
       border: 1px solid transparent;
       border-radius: 8px;
@@ -891,7 +1048,7 @@
       height: 176px;
       overflow-y: auto;
       background: rgba(118, 118, 128, 0.05);
-      border-radius: 10px;
+      border-radius: var(--radius-control);
       padding: 4px;
       display: flex;
       flex-direction: column;
@@ -917,11 +1074,16 @@
       color: var(--text-primary);
       cursor: pointer;
       text-align: center;
-      transition: background-color 110ms ease, color 110ms ease;
+      transition: background-color 110ms ease, color 110ms ease, opacity 110ms ease;
     }
 
-    .time-drum-opt:hover {
+    .time-drum-opt:hover:not(:disabled) {
       background: rgba(0, 0, 0, 0.06);
+    }
+
+    .time-drum-opt:disabled {
+      opacity: 0.26;
+      cursor: not-allowed;
     }
 
     .time-drum-opt.selected {
@@ -930,13 +1092,77 @@
       font-weight: 600;
     }
 
-    /* PowerPoint bildintervall-kort i Apple-stil */
+    /* =====================================================================
+       MINUTREGLAGE, SNABBTILLÄGG & POWERPOINT-PANEL (STEG 3)
+       ===================================================================== */
+    .apple-stepper {
+      display: inline-flex;
+      align-items: stretch;
+      height: 38px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-control);
+      border-radius: var(--radius-control);
+      overflow: hidden;
+    }
+
+    .stepper-btn {
+      width: 34px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 1.05rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 120ms ease;
+    }
+
+    .stepper-btn:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .stepper-btn:active {
+      background: rgba(0, 0, 0, 0.09);
+    }
+
+    .stepper-center {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 0.5rem;
+      border-left: 1px solid var(--border-hairline);
+      border-right: 1px solid var(--border-hairline);
+    }
+
+    .stepper-input {
+      width: 42px;
+      border: none;
+      background: transparent;
+      text-align: right;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      padding: 0;
+      -moz-appearance: textfield;
+    }
+
+    .stepper-input::-webkit-inner-spin-button,
+    .stepper-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .stepper-input:focus {
+      outline: none;
+    }
+
     .ppt-inset-box {
       margin-top: 0.75rem;
       padding: 0.85rem 1rem;
       background: #F5F5F7;
       border: 1px solid var(--border-hairline);
-      border-radius: 10px;
+      border-radius: var(--radius-control);
     }
 
     .ppt-header-row {
@@ -959,15 +1185,15 @@
       display: inline-flex;
       align-items: center;
       gap: 0.3rem;
-      padding: 0.32rem 0.72rem;
+      padding: 0.28rem 0.65rem;
       border-radius: 999px;
       background: var(--accent-blue-soft);
       border: 1px solid rgba(0, 113, 227, 0.25);
       color: var(--accent-blue);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 140ms ease, transform 120ms ease;
+      transition: background-color 140ms ease, transform 110ms ease;
     }
 
     .ppt-continue-chip:hover {
@@ -978,17 +1204,67 @@
       transform: scale(0.98);
     }
 
-    /* Excel-förhandsvisning */
+    .time-balance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.34rem 0.78rem;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Rena, vita Apple snabbvalsknappar utan färgade bakgrunder */
+    .add-pill-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .add-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.44rem 0.9rem;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-control);
+      box-shadow: var(--shadow-card);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 110ms ease, background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .add-pill-btn:hover {
+      background: #F9F9FB;
+      border-color: #B8B8BE;
+    }
+
+    .add-pill-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* =====================================================================
+       FÖRHANDSVISNING (STEG 4) — DOV PASTELL MED MÖRK KONTRAST & VÄNSTERKANT
+       ===================================================================== */
     .excel-scroll-box {
       border: 1px solid var(--border-hairline);
-      border-radius: 12px;
+      border-radius: var(--radius-card);
       background: #FFFFFF;
       overflow-x: auto;
+      box-shadow: var(--shadow-card);
     }
 
     .excel-preview-tbl {
       width: 100%;
-      min-width: 1120px;
+      min-width: 960px;
       border-collapse: collapse;
       font-size: 12.5px;
       color: #1D1D1F;
@@ -997,7 +1273,7 @@
     .excel-preview-tbl th,
     .excel-preview-tbl td {
       border: 1px solid #E5E5EA;
-      padding: 8px 10px;
+      padding: 8px 11px;
       text-align: left;
       vertical-align: middle;
     }
@@ -1030,42 +1306,74 @@
       display: inline-block;
       padding: 2px 8px;
       border-radius: 999px;
-      color: #FFFFFF;
       font-weight: 700;
       font-size: 10.5px;
       letter-spacing: 0.03em;
     }
 
-    /* Bottennavigering */
+    /* =====================================================================
+       BOTTENNAVIGERING & SPRING TOAST
+       ===================================================================== */
     .bottom-step-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      margin-top: 1.75rem;
+      margin-top: 1.85rem;
       padding-top: 1.25rem;
       border-top: 1px solid var(--border-hairline);
     }
 
-    /* Toast */
     .toast-pill {
       position: fixed;
-      bottom: 1.35rem;
+      bottom: 1.45rem;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translate3d(-50%, 26px, 0) scale(0.92);
+      opacity: 0;
+      pointer-events: none;
       z-index: 100;
       background: rgba(29, 29, 31, 0.92);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
       color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 999px;
-      padding: 0.55rem 0.75rem 0.55rem 1.15rem;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+      padding: 0.58rem 0.9rem 0.65rem 1.2rem;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.26), 0 3px 10px rgba(0, 0, 0, 0.12);
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
+      font-weight: 500;
       max-width: calc(100vw - 2rem);
+      overflow: hidden;
+      will-change: transform, opacity;
+      transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms ease;
+    }
+
+    .toast-pill.is-visible {
+      transform: translate3d(-50%, 0, 0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .toast-progress-track {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 0;
+      height: 2.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    .toast-progress-bar {
+      height: 100%;
+      width: 100%;
+      background: #0A84FF;
+      transform-origin: left center;
+      transform: scaleX(1);
     }
 
     .hidden {
@@ -1089,29 +1397,24 @@
        FROSTAT SIDHUVUD
        ===================================================================== -->
   <header class="glass-header">
-    <div class="header-container">
-      <div class="header-top-row">
-        <div id="header-left" class="header-left"></div>
-        <div id="header-right" class="header-right"></div>
-      </div>
-
-      <nav id="segmented-nav-wrap" aria-label="Steg i Körschema Studio" class="segmented-nav-wrap hidden">
-        <div id="segmented-track" class="apple-segmented-track"></div>
-      </nav>
+    <div id="header-inner" class="header-inner">
+      <div id="header-left" class="header-left"></div>
+      <div id="header-center" class="header-center"></div>
+      <div id="header-right" class="header-right"></div>
     </div>
 
-    <div id="progress-hairline" class="progress-hairline hidden" aria-hidden="true">
-      <div id="progress-hairline-fill" class="progress-hairline-fill" style="width: 25%;"></div>
+    <div id="header-progress-track" class="header-progress-track hidden" aria-hidden="true">
+      <div id="header-progress-fill" class="header-progress-fill" style="width: 25%;"></div>
     </div>
   </header>
 
   <!-- =====================================================================
        HUVUDYTA
        ===================================================================== -->
-  <main class="main-container">
+  <main class="main-stage">
     <div id="app-root"></div>
 
-    <div id="bottom-step-bar" class="bottom-step-bar hidden">
+    <div id="bottom-step-bar" class="bottom-step-bar container-820 hidden">
       <button id="btn-prev-step" type="button" class="btn btn-secondary">
         ← Tillbaka
       </button>
@@ -1119,102 +1422,117 @@
         Steg 1 av 4
       </span>
       <button id="btn-next-step" type="button" class="btn btn-primary">
-        <span id="btn-next-step-label">Fortsätt</span> →
+        <span id="btn-next-step-label">Nästa: Medverkande →</span>
       </button>
     </div>
   </main>
 
   <!-- =====================================================================
-       TOAST MED 8-SEKUNDERS ÅNGRA
+       ANIMERAD APPLE SPRING TOAST MED 8 SEKUNDERS NEDRÄKNING
        ===================================================================== -->
-  <div id="toast-pill" role="status" aria-live="polite" class="toast-pill hidden">
+  <div id="toast-pill" role="status" aria-live="polite" class="toast-pill">
     <span id="toast-text"></span>
     <button id="toast-undo" type="button" class="btn btn-primary btn-sm hidden">
       Ångra
     </button>
+    <div id="toast-progress-track" class="toast-progress-track hidden" aria-hidden="true">
+      <div id="toast-progress-bar" class="toast-progress-bar"></div>
+    </div>
   </div>
 
   <!-- =====================================================================
-       APPLIKATIONSLOGIK
+       APPLIKATIONSLOGIK (VANILLA JS)
        ===================================================================== -->
   <script>
     (function () {
       'use strict';
 
       // ---------------------------------------------------------------------
-      // 1. KONSTANTER & SEMANTISKA FÄRGER
+      // 1. KONSTANTER, STEG 3-PRICKAR & DOV PASTELL FÖR SLUTGILTIGT SCHEMA
       // ---------------------------------------------------------------------
-      const STORAGE_KEY = 'korschema_studio_apple_v2';
-      const LEGACY_STORAGE_KEYS = ['korschema_studio_apple_v1'];
+      const STORAGE_KEY = 'korschema_studio_apple_v3';
+      const LEGACY_STORAGE_KEYS = ['korschema_studio_apple_v2', 'korschema_studio_apple_v1'];
       const TEMPLATE_HEADER = 'Quickchannel körschema på 4F';
 
       const STEPS = [
-        { id: 1, label: '1. Sändning' },
-        { id: 2, label: '2. Medverkande' },
-        { id: 3, label: '3. Körschema' },
-        { id: 4, label: '4. Exportera' },
+        { id: 1, label: '1. Sändning', short: 'Sändning' },
+        { id: 2, label: '2. Medverkande', short: 'Medverkande' },
+        { id: 3, label: '3. Körschema', short: 'Körschema' },
+        { id: 4, label: '4. Exportera', short: 'Exportera' },
       ];
 
       const BLOCK_TYPES = {
         program: {
           label: 'Programpunkt',
-          excelTag: 'PROGRAM',
           defaultDuration: 10,
           defaultTitle: 'Ny programpunkt',
-          dotColor: '#FF9F0A',
-          excelRowBg: '#FEF3C7',
-          excelRowArgb: 'FFFEF3C7',
-          excelBadgeArgb: 'FFD97706',
+          dotColor: '#ED7D31',
+          accentHex: '#D97706',
+          accentArgb: 'FFD97706',
+          pastelBg: '#FFF3E6',
+          pastelArgb: 'FFFFF3E6',
+          pastelText: '#5C2D08',
+          pastelTextArgb: 'FF5C2D08',
         },
         enter: {
           label: 'Går på',
-          excelTag: 'GÅR PÅ',
           defaultDuration: 0,
           defaultTitle: 'Går på',
-          dotColor: '#34C759',
-          excelRowBg: '#D1FAE5',
-          excelRowArgb: 'FFD1FAE5',
-          excelBadgeArgb: 'FF059669',
+          dotColor: '#499E4E',
+          accentHex: '#2E7D32',
+          accentArgb: 'FF2E7D32',
+          pastelBg: '#EDF7EE',
+          pastelArgb: 'FFEDF7EE',
+          pastelText: '#1B4320',
+          pastelTextArgb: 'FF1B4320',
         },
         exit: {
           label: 'Går av',
-          excelTag: 'GÅR AV',
           defaultDuration: 0,
           defaultTitle: 'Går av',
-          dotColor: '#FF3B30',
-          excelRowBg: '#FEE2E2',
-          excelRowArgb: 'FFFEE2E2',
-          excelBadgeArgb: 'FFDC2626',
+          dotColor: '#CE3645',
+          accentHex: '#C62828',
+          accentArgb: 'FFC62828',
+          pastelBg: '#FDECEC',
+          pastelArgb: 'FFFDECEC',
+          pastelText: '#5C1616',
+          pastelTextArgb: 'FF5C1616',
         },
         pause: {
           label: 'Paus',
-          excelTag: 'PAUS',
           defaultDuration: 10,
           defaultTitle: 'Paus',
-          dotColor: '#007AFF',
-          excelRowBg: '#E0F2FE',
-          excelRowArgb: 'FFE0F2FE',
-          excelBadgeArgb: 'FF0284C7',
+          dotColor: '#327BBF',
+          accentHex: '#1D6FA5',
+          accentArgb: 'FF1D6FA5',
+          pastelBg: '#EBF4FC',
+          pastelArgb: 'FFEBF4FC',
+          pastelText: '#143954',
+          pastelTextArgb: 'FF143954',
         },
         film: {
           label: 'Film / Bumper',
-          excelTag: 'FILM',
           defaultDuration: 2,
           defaultTitle: 'Film / Bumper',
-          dotColor: '#FF2D55',
-          excelRowBg: '#FFE4E6',
-          excelRowArgb: 'FFFFE4E6',
-          excelBadgeArgb: 'FFE11D48',
+          dotColor: '#B42333',
+          accentHex: '#9E2A2B',
+          accentArgb: 'FF9E2A2B',
+          pastelBg: '#FBEAE9',
+          pastelArgb: 'FFFBEAE9',
+          pastelText: '#4F1415',
+          pastelTextArgb: 'FF4F1415',
         },
         interactivity: {
           label: 'Interaktivitet',
-          excelTag: 'INTERAKTIV',
           defaultDuration: 5,
           defaultTitle: 'Interaktivitet',
-          dotColor: '#00C7BE',
-          excelRowBg: '#CCFBF1',
-          excelRowArgb: 'FFCCFBF1',
-          excelBadgeArgb: 'FF0D9488',
+          dotColor: '#1E8267',
+          accentHex: '#156B54',
+          accentArgb: 'FF156B54',
+          pastelBg: '#E9F6F2',
+          pastelArgb: 'FFE9F6F2',
+          pastelText: '#103D30',
+          pastelTextArgb: 'FF103D30',
         },
       };
 
@@ -1226,6 +1544,138 @@
         { value: 'Webbsida / skärmdelning', label: 'Webbsida / skärmdelning' },
         { value: 'Annat', label: 'Annat...' },
       ];
+
+      // ---------------------------------------------------------------------
+      // 2. HJÄLPFUNKTIONER
+      // ---------------------------------------------------------------------
+      function esc(val) {
+        return String(val == null ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function makeId(prefix) {
+        return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function formatHHMM(dateObj) {
+        const d = dateObj || new Date();
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function getTodayIsoDate() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function parseIsoDateParts(isoStr) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(isoStr || '')) {
+          const parts = isoStr.split('-').map(Number);
+          const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+          if (!Number.isNaN(dt.getTime())) {
+            return { year: parts[0], month: parts[1] - 1, day: parts[2] };
+          }
+        }
+        const now = new Date();
+        return { year: now.getFullYear(), month: now.getMonth(), day: now.getDate() };
+      }
+
+      function toIsoDateStr(year, monthZeroIdx, day) {
+        const dt = new Date(year, monthZeroIdx, day);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+
+      function formatRelativeSaved(iso) {
+        if (!iso) return 'Sparat';
+        const dt = new Date(iso);
+        if (Number.isNaN(dt.getTime())) return 'Sparat';
+        const now = new Date();
+        const sameDay =
+          dt.getFullYear() === now.getFullYear() &&
+          dt.getMonth() === now.getMonth() &&
+          dt.getDate() === now.getDate();
+        if (sameDay) return `Sparat ${formatHHMM(dt)}`;
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+
+      function getDefaultScheduleTimes() {
+        const now = new Date();
+        const dateStr = getTodayIsoDate();
+
+        const minsNow = now.getHours() * 60 + now.getMinutes();
+        const roundedStart = Math.round(minsNow / 30) * 30;
+        const startNorm = Math.min(23 * 60 + 30, Math.max(0, roundedStart));
+        const endNorm = Math.min(23 * 60 + 55, startNorm + 60);
+
+        return {
+          date: dateStr,
+          startTime: `${String(Math.floor(startNorm / 60)).padStart(2, '0')}:${String(startNorm % 60).padStart(2, '0')}`,
+          endTime: `${String(Math.floor(endNorm / 60)).padStart(2, '0')}:${String(endNorm % 60).padStart(2, '0')}`,
+        };
+      }
+
+      function parseTimeToMins(hhmm) {
+        if (!hhmm || !/^\d{1,2}:\d{2}$/.test(hhmm.trim())) return 12 * 60;
+        const parts = hhmm.trim().split(':').map(Number);
+        if (Number.isNaN(parts[0]) || Number.isNaN(parts[1])) return 12 * 60;
+        return Math.min(1439, Math.max(0, parts[0] * 60 + parts[1]));
+      }
+
+      function minsToHHMM(totalMins) {
+        const safe = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+        return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
+      }
+
+      function minsToClampedDayHHMM(totalMins) {
+        const clamped = Math.min(23 * 60 + 55, Math.max(0, Math.round(totalMins)));
+        return `${String(Math.floor(clamped / 60)).padStart(2, '0')}:${String(clamped % 60).padStart(2, '0')}`;
+      }
+
+      function formatSwedishDateOnly(dateStr) {
+        const months = [
+          'januari', 'februari', 'mars', 'april', 'maj', 'juni',
+          'juli', 'augusti', 'september', 'oktober', 'november', 'december',
+        ];
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr || '')) {
+          const p = dateStr.split('-').map(Number);
+          const dt = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+          if (!Number.isNaN(dt.getTime())) {
+            return `${dt.getUTCDate()} ${months[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`;
+          }
+        }
+        return dateStr || 'Välj datum';
+      }
+
+      function formatSwedishDateLine(dateStr, startTime, endTime) {
+        const dText = formatSwedishDateOnly(dateStr);
+        const tRange = startTime && endTime ? `${startTime}–${endTime}` : startTime || endTime || '';
+        return [dText, tRange].filter(Boolean).join(' · ');
+      }
+
+      function computeBroadcastDuration(startTime, endTime) {
+        const s = parseTimeToMins(startTime);
+        const e = Math.max(s, parseTimeToMins(endTime));
+        const diff = e - s;
+        return {
+          totalMinutes: diff,
+          endAbsolute: s + diff,
+        };
+      }
+
+      function buildParticipantSubline(p) {
+        const isRemote = p.mode === 'remote';
+        const parts = [];
+        if (p.title) parts.push(p.title);
+        if (p.organization) parts.push(p.organization);
+        if (isRemote && p.email) parts.push(p.email);
+        return parts.join(' · ') || (isRemote ? 'På distans' : 'På plats');
+      }
 
       function formatMaterialLabel(ev) {
         if (!ev || ev.type === 'pause') return '';
@@ -1294,7 +1744,7 @@
         };
       }
 
-      // Asynkron laddning av ExcelJS med fallback
+      // Asynkron fallback om ExcelJS skulle ta längre tid
       let excelPromise = null;
       function loadExcelJS() {
         if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
@@ -1306,6 +1756,10 @@
             'https://unpkg.com/exceljs@4.4.0/dist/exceljs.min.js',
           ];
           function attempt(idx) {
+            if (window.ExcelJS) {
+              resolve(window.ExcelJS);
+              return;
+            }
             if (idx >= urls.length) {
               excelPromise = null;
               reject(new Error('ExcelJS kunde inte laddas.'));
@@ -1323,107 +1777,12 @@
             };
             document.head.appendChild(s);
           }
-          attempt(0);
+          setTimeout(function () {
+            if (window.ExcelJS) resolve(window.ExcelJS);
+            else attempt(0);
+          }, 120);
         });
         return excelPromise;
-      }
-
-      // ---------------------------------------------------------------------
-      // 2. HJÄLPFUNKTIONER
-      // ---------------------------------------------------------------------
-      function esc(val) {
-        return String(val == null ? '' : val)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      function makeId(prefix) {
-        return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      }
-
-      function formatHHMM(dateObj) {
-        const d = dateObj || new Date();
-        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-      }
-
-      function formatRelativeSaved(iso) {
-        if (!iso) return 'Sparat';
-        const dt = new Date(iso);
-        if (Number.isNaN(dt.getTime())) return 'Sparat';
-        const now = new Date();
-        const sameDay =
-          dt.getFullYear() === now.getFullYear() &&
-          dt.getMonth() === now.getMonth() &&
-          dt.getDate() === now.getDate();
-        if (sameDay) return `Sparat ${formatHHMM(dt)}`;
-        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-      }
-
-      function getDefaultScheduleTimes() {
-        const now = new Date();
-        const yyyy = now.getFullYear();
-        const mm = String(now.getMonth() + 1).padStart(2, '0');
-        const dd = String(now.getDate()).padStart(2, '0');
-
-        const minsNow = now.getHours() * 60 + now.getMinutes();
-        const roundedStart = Math.round(minsNow / 30) * 30;
-        const startNorm = ((roundedStart % 1440) + 1440) % 1440;
-        const endNorm = (startNorm + 60) % 1440;
-
-        return {
-          date: `${yyyy}-${mm}-${dd}`,
-          startTime: `${String(Math.floor(startNorm / 60)).padStart(2, '0')}:${String(startNorm % 60).padStart(2, '0')}`,
-          endTime: `${String(Math.floor(endNorm / 60)).padStart(2, '0')}:${String(endNorm % 60).padStart(2, '0')}`,
-        };
-      }
-
-      function parseTimeToMins(hhmm) {
-        if (!hhmm || !/^\d{1,2}:\d{2}$/.test(hhmm.trim())) return 12 * 60;
-        const parts = hhmm.trim().split(':').map(Number);
-        if (Number.isNaN(parts[0]) || Number.isNaN(parts[1])) return 12 * 60;
-        return parts[0] * 60 + parts[1];
-      }
-
-      function minsToHHMM(totalMins) {
-        const safe = ((Math.round(totalMins) % 1440) + 1440) % 1440;
-        return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
-      }
-
-      function formatSwedishDateLine(dateStr, startTime, endTime) {
-        const months = [
-          'januari', 'februari', 'mars', 'april', 'maj', 'juni',
-          'juli', 'augusti', 'september', 'oktober', 'november', 'december',
-        ];
-        let dText = dateStr || '';
-        if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr || '')) {
-          const p = dateStr.split('-').map(Number);
-          const dt = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
-          if (!Number.isNaN(dt.getTime())) {
-            dText = `${dt.getUTCDate()} ${months[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`;
-          }
-        }
-        const tRange = startTime && endTime ? `${startTime}–${endTime}` : startTime || endTime || '';
-        return [dText, tRange].filter(Boolean).join(' · ');
-      }
-
-      function computeBroadcastDuration(startTime, endTime) {
-        const s = parseTimeToMins(startTime);
-        const e = parseTimeToMins(endTime);
-        let diff = e - s;
-        if (diff < 0) diff += 1440;
-        const h = Math.floor(diff / 60);
-        const m = diff % 60;
-        let label = `${diff} min`;
-        if (h > 0 && m > 0) label = `${h} tim ${m} min (${diff} min)`;
-        else if (h > 0 && m === 0) label = `${h} tim (${diff} min)`;
-        return {
-          totalMinutes: diff,
-          label: label,
-          endAbsolute: s + diff,
-        };
       }
 
       // ---------------------------------------------------------------------
@@ -1443,7 +1802,7 @@
             startTime: def.startTime,
             endTime: def.endTime,
             organizer: '',
-            studioLocation: '',
+            organizerEmail: '',
             description: '',
           },
           participants: [],
@@ -1467,17 +1826,25 @@
         if (!raw || typeof raw !== 'object') return base;
 
         const b = raw.brief && typeof raw.brief === 'object' ? raw.brief : {};
+        const startStr = String(b.startTime || base.brief.startTime);
+        const rawEndStr = String(b.endTime || base.brief.endTime);
+        const sMins = parseTimeToMins(startStr);
+        const eMins = parseTimeToMins(rawEndStr);
+        const safeEndStr = eMins < sMins ? minsToHHMM(sMins) : rawEndStr;
+
         const participants = Array.isArray(raw.participants)
           ? raw.participants
               .filter(function (p) { return p && typeof p === 'object' && p.name; })
               .map(function (p, i) {
                 const mode = p.mode === 'remote' ? 'remote' : 'studio';
+                const contactEmail = String(p.email || p.mobile || '');
                 return {
                   id: String(p.id || `p-${i}-${Date.now()}`),
                   name: String(p.name || ''),
                   title: String(p.title || ''),
+                  organization: String(p.organization || ''),
                   mode: mode,
-                  mobile: mode === 'remote' ? String(p.mobile || '') : '',
+                  email: mode === 'remote' ? contactEmail : '',
                 };
               })
           : [];
@@ -1543,10 +1910,10 @@
           brief: {
             title: String(b.title || ''),
             date: String(b.date || base.brief.date),
-            startTime: String(b.startTime || base.brief.startTime),
-            endTime: String(b.endTime || base.brief.endTime),
+            startTime: startStr,
+            endTime: safeEndStr,
             organizer: String(b.organizer || ''),
-            studioLocation: String(b.studioLocation || ''),
+            organizerEmail: String(b.organizerEmail || ''),
             description: String(b.description || ''),
           },
           participants: participants,
@@ -1556,25 +1923,28 @@
 
       function loadAllDrafts() {
         try {
-          let raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            for (let i = 0; i < LEGACY_STORAGE_KEYS.length; i++) {
-              const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEYS[i]);
-              if (legacyRaw) {
-                raw = legacyRaw;
-                localStorage.setItem(STORAGE_KEY, legacyRaw);
-                break;
+          const mergedMap = new Map();
+          const allKeys = [STORAGE_KEY].concat(LEGACY_STORAGE_KEYS);
+          allKeys.forEach(function (key) {
+            const raw = localStorage.getItem(key);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) return;
+            parsed.forEach(function (item) {
+              const norm = normalizeDraft(item);
+              const existing = mergedMap.get(norm.id);
+              if (!existing || String(norm.updatedAt || '').localeCompare(String(existing.updatedAt || '')) > 0) {
+                mergedMap.set(norm.id, norm);
               }
-            }
-          }
-          if (!raw) return [];
-          const parsed = JSON.parse(raw);
-          if (!Array.isArray(parsed)) return [];
-          return parsed
-            .map(function (d) { return normalizeDraft(d); })
-            .sort(function (a, b) {
-              return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
             });
+          });
+          const list = Array.from(mergedMap.values()).sort(function (a, b) {
+            return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+          });
+          if (list.length > 0 && !localStorage.getItem(STORAGE_KEY)) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+          }
+          return list;
         } catch (e) {
           return [];
         }
@@ -1788,13 +2158,17 @@
         newPart: {
           name: '',
           title: '',
+          organization: '',
           mode: 'studio',
-          mobile: '',
+          email: '',
           error: '',
         },
+        homeSearchQuery: '',
         expandedParticipantId: null,
         expandedEventId: null,
-        openTimePicker: null, // 'startTime' | 'endTime' | null
+        openPicker: null, // 'date' | 'startTime' | 'endTime' | null
+        calViewYear: new Date().getFullYear(),
+        calViewMonth: new Date().getMonth(),
         exporting: false,
         toastTimer: null,
         undoData: null,
@@ -1821,15 +2195,14 @@
       }
 
       // ---------------------------------------------------------------------
-      // 5. DOM-REFERENSER & TOAST
+      // 5. DOM-REFERENSER & ANIMERAD APPLE SPRING TOAST
       // ---------------------------------------------------------------------
       const appRoot = document.getElementById('app-root');
       const headerLeft = document.getElementById('header-left');
+      const headerCenter = document.getElementById('header-center');
       const headerRight = document.getElementById('header-right');
-      const segmentedNavWrap = document.getElementById('segmented-nav-wrap');
-      const segmentedTrack = document.getElementById('segmented-track');
-      const progressHairline = document.getElementById('progress-hairline');
-      const progressHairlineFill = document.getElementById('progress-hairline-fill');
+      const headerProgressTrack = document.getElementById('header-progress-track');
+      const headerProgressFill = document.getElementById('header-progress-fill');
       const bottomStepBar = document.getElementById('bottom-step-bar');
       const btnPrevStep = document.getElementById('btn-prev-step');
       const btnNextStep = document.getElementById('btn-next-step');
@@ -1838,32 +2211,64 @@
       const toastPill = document.getElementById('toast-pill');
       const toastText = document.getElementById('toast-text');
       const toastUndo = document.getElementById('toast-undo');
+      const toastProgressTrack = document.getElementById('toast-progress-track');
+      const toastProgressBar = document.getElementById('toast-progress-bar');
+
+      function hideToastAnimated() {
+        if (ui.toastTimer) {
+          clearTimeout(ui.toastTimer);
+          ui.toastTimer = null;
+        }
+        toastPill.classList.remove('is-visible');
+        ui.undoData = null;
+      }
 
       function showToast(message, undoPayload, undoLabel) {
-        if (ui.toastTimer) clearTimeout(ui.toastTimer);
+        if (ui.toastTimer) {
+          clearTimeout(ui.toastTimer);
+          ui.toastTimer = null;
+        }
+
+        const hasUndo = Boolean(undoPayload);
+        const durationMs = hasUndo ? 8000 : 3400;
+
         toastText.textContent = message;
-        if (undoPayload) {
+        if (hasUndo) {
           ui.undoData = undoPayload;
           toastUndo.textContent = undoLabel || 'Ångra';
           toastUndo.classList.remove('hidden');
+          toastProgressTrack.classList.remove('hidden');
         } else {
           ui.undoData = null;
           toastUndo.classList.add('hidden');
+          toastProgressTrack.classList.add('hidden');
         }
-        toastPill.classList.remove('hidden');
+
+        toastProgressBar.style.transition = 'none';
+        toastProgressBar.style.transform = 'scaleX(1)';
+
+        toastPill.classList.remove('is-visible');
+        void toastPill.offsetWidth;
+        toastPill.classList.add('is-visible');
+
+        if (hasUndo) {
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              toastProgressBar.style.transition = `transform ${durationMs}ms linear`;
+              toastProgressBar.style.transform = 'scaleX(0)';
+            });
+          });
+        }
 
         ui.toastTimer = setTimeout(function () {
-          toastPill.classList.add('hidden');
-          ui.undoData = null;
-        }, 8000);
+          hideToastAnimated();
+        }, durationMs);
       }
 
       toastUndo.addEventListener('click', function () {
         if (!ui.undoData) return;
         const payload = ui.undoData;
-        ui.undoData = null;
-        toastPill.classList.add('hidden');
-        if (ui.toastTimer) clearTimeout(ui.toastTimer);
+        hideToastAnimated();
 
         if (payload.kind === 'restore_deleted_draft') {
           drafts.unshift(normalizeDraft(payload.draft));
@@ -1879,7 +2284,8 @@
 
       function openHome() {
         stopPointerDrag();
-        ui.openTimePicker = null;
+        ui.openPicker = null;
+        ui.homeSearchQuery = '';
         viewMode = 'home';
         activeDraftId = null;
         drafts = loadAllDrafts();
@@ -1894,7 +2300,10 @@
         viewMode = 'editor';
         ui.expandedParticipantId = null;
         ui.expandedEventId = null;
-        ui.openTimePicker = null;
+        ui.openPicker = null;
+        const dp = parseIsoDateParts(d.brief.date);
+        ui.calViewYear = dp.year;
+        ui.calViewMonth = dp.month;
         resetNewParticipantForm();
         render(true);
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1905,6 +2314,13 @@
         drafts.unshift(fresh);
         saveAllDrafts(drafts);
         openEditor(fresh.id);
+      }
+
+      function buildBrandMarkHtml(subtitleText) {
+        return `
+          <span class="app-brand-name">Körschema Studio</span>
+          ${subtitleText ? `<span class="app-brand-sub">${esc(subtitleText)}</span>` : ''}
+        `;
       }
 
       // ---------------------------------------------------------------------
@@ -2036,7 +2452,7 @@
 
         const slotEl = document.createElement('div');
         slotEl.className = 'drag-drop-slot';
-        slotEl.style.height = `${Math.max(44, rect.height - 8)}px`;
+        slotEl.style.height = `${Math.max(46, rect.height)}px`;
         slotEl.textContent = 'Släpp här';
         dragState.placeholderEl = slotEl;
         meta.container.insertBefore(slotEl, rowEl);
@@ -2069,7 +2485,7 @@
         try {
           e.currentTarget.setPointerCapture(e.pointerId);
         } catch (err) {
-          // Ignorera om ej tillgängligt
+          // Ignorera
         }
 
         dragState.rafId = requestAnimationFrame(autoScrollLoop);
@@ -2132,45 +2548,100 @@
         const d = getCurrentDraft();
 
         if (viewMode === 'home' || !d) {
-          segmentedNavWrap.classList.add('hidden');
-          progressHairline.classList.add('hidden');
+          headerCenter.innerHTML = '';
+          headerCenter.classList.add('hidden');
+          headerProgressTrack.classList.add('hidden');
           bottomStepBar.classList.add('hidden');
 
           headerLeft.innerHTML = `
-            <button id="btn-brand-home" type="button" class="app-wordmark">
-              <span class="app-icon-dot" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="4" width="18" height="18" rx="3"></rect>
-                  <line x1="16" y1="2" x2="16" y2="6"></line>
-                  <line x1="8" y1="2" x2="8" y2="6"></line>
-                  <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
+            <button id="btn-brand-home" type="button" class="app-brand">
+              <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true" style="flex-shrink:0;">
+                <rect x="2" y="2" width="11" height="11" rx="2.5" fill="#115E67"></rect>
+                <rect x="15" y="2" width="11" height="11" rx="2.5" fill="#D97706"></rect>
+                <rect x="2" y="15" width="11" height="11" rx="2.5" fill="#0071E3"></rect>
+                <circle cx="20.5" cy="20.5" r="5.5" fill="#1E8267"></circle>
+              </svg>
+              <span class="brand-title-stack">
+                ${buildBrandMarkHtml('Mina utkast')}
               </span>
-              <span class="app-title-text">Körschema Studio</span>
             </button>
           `;
 
-          headerRight.innerHTML = `
-            <button id="btn-new-draft-top" type="button" class="btn btn-primary">
-              + Nytt körschema
-            </button>
-          `;
+          if (drafts.length > 0) {
+            const hasQuery = Boolean(ui.homeSearchQuery && ui.homeSearchQuery.trim());
+            headerRight.innerHTML = `
+              <div class="home-search-pill">
+                <span class="home-search-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                </span>
+                <input
+                  id="home-search-input"
+                  type="text"
+                  class="home-search-input"
+                  value="${esc(ui.homeSearchQuery)}"
+                  placeholder="Sök utkast, datum eller handläggare..."
+                  aria-label="Sök utkast, datum eller handläggare"
+                />
+                <button
+                  id="home-search-clear"
+                  type="button"
+                  class="home-search-clear ${hasQuery ? '' : 'hidden'}"
+                  title="Rensa sökning"
+                  aria-label="Rensa sökning"
+                >×</button>
+              </div>
+            `;
+
+            const searchInp = document.getElementById('home-search-input');
+            const clearBtn = document.getElementById('home-search-clear');
+
+            searchInp.addEventListener('input', function () {
+              ui.homeSearchQuery = searchInp.value;
+              if (clearBtn) {
+                clearBtn.classList.toggle('hidden', !ui.homeSearchQuery.trim());
+              }
+              updateHomeDraftListInPlace();
+            });
+
+            searchInp.addEventListener('keydown', function (e) {
+              if (e.key === 'Escape' && ui.homeSearchQuery) {
+                e.stopPropagation();
+                ui.homeSearchQuery = '';
+                searchInp.value = '';
+                if (clearBtn) clearBtn.classList.add('hidden');
+                updateHomeDraftListInPlace();
+              }
+            });
+
+            if (clearBtn) {
+              clearBtn.addEventListener('click', function () {
+                ui.homeSearchQuery = '';
+                searchInp.value = '';
+                clearBtn.classList.add('hidden');
+                updateHomeDraftListInPlace();
+                searchInp.focus();
+              });
+            }
+          } else {
+            headerRight.innerHTML = '';
+          }
 
           document.getElementById('btn-brand-home').addEventListener('click', openHome);
-          document.getElementById('btn-new-draft-top').addEventListener('click', createAndOpenNewDraft);
           return;
         }
 
         // Editor-läge
-        segmentedNavWrap.classList.remove('hidden');
-        progressHairline.classList.remove('hidden');
+        headerCenter.classList.remove('hidden');
+        headerProgressTrack.classList.remove('hidden');
         bottomStepBar.classList.remove('hidden');
 
         headerLeft.innerHTML = `
-          <button id="btn-back-drafts" type="button" class="btn btn-ghost btn-sm" style="padding-left:0.55rem;">
+          <button id="btn-back-drafts" type="button" class="btn btn-ghost btn-sm" style="padding-left:0.45rem; padding-right:0.55rem; flex-shrink:0;">
             ← Mina utkast
           </button>
-          <span style="color:var(--border-strong); user-select:none;">/</span>
           <input
             id="header-title-input"
             type="text"
@@ -2181,15 +2652,44 @@
           />
         `;
 
+        const tabsHtml = STEPS.map(function (st) {
+          const active = d.step === st.id;
+          let badge = '';
+          if (st.id === 2 && d.participants.length > 0) {
+            badge = `<span class="seg-count-badge tabular-nums">${d.participants.length}</span>`;
+          } else if (st.id === 3 && d.events.length > 0) {
+            badge = `<span class="seg-count-badge tabular-nums">${d.events.length}</span>`;
+          }
+          return `
+            <button
+              type="button"
+              data-step-tab="${st.id}"
+              class="apple-seg-tab ${active ? 'active' : ''}"
+              aria-current="${active ? 'step' : 'false'}"
+            >
+              <span>${esc(st.label)}</span>
+              ${badge}
+            </button>
+          `;
+        }).join('');
+
+        headerCenter.innerHTML = `
+          <nav aria-label="Steg i Körschema Studio" class="apple-segmented-track">
+            ${tabsHtml}
+          </nav>
+        `;
+
         headerRight.innerHTML = `
-          <span class="save-indicator tabular-nums">
-            <span class="save-dot" aria-hidden="true"></span>
+          <span class="save-status-pill tabular-nums">
+            <span class="save-green-dot" aria-hidden="true"></span>
             <span id="save-status-text">${esc(formatRelativeSaved(d.updatedAt))}</span>
           </span>
           <button id="btn-clear-draft" type="button" class="btn btn-danger-ghost btn-sm">
-            Rensa
+            Rensa utkast
           </button>
         `;
+
+        headerProgressFill.style.width = `${Math.min(100, Math.max(25, d.step * 25))}%`;
 
         document.getElementById('btn-back-drafts').addEventListener('click', openHome);
 
@@ -2205,6 +2705,18 @@
           }
         });
 
+        headerCenter.querySelectorAll('button[data-step-tab]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const curr = getCurrentDraft();
+            if (!curr) return;
+            ui.openPicker = null;
+            curr.step = Number(btn.getAttribute('data-step-tab'));
+            persistCurrentDraft();
+            render(true);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
         document.getElementById('btn-clear-draft').addEventListener('click', function () {
           const curr = getCurrentDraft();
           if (!curr) return;
@@ -2214,46 +2726,13 @@
           saveAllDrafts(drafts);
           ui.expandedParticipantId = null;
           ui.expandedEventId = null;
-          ui.openTimePicker = null;
+          ui.openPicker = null;
+          const dp = parseIsoDateParts(reset.brief.date);
+          ui.calViewYear = dp.year;
+          ui.calViewMonth = dp.month;
           resetNewParticipantForm();
           render(true);
           showToast('Utkastet rensades.', { kind: 'restore_cleared_draft', draft: snapshot }, 'Ångra');
-        });
-
-        // Segmented control för 4 steg
-        progressHairlineFill.style.width = `${Math.min(100, Math.max(25, d.step * 25))}%`;
-
-        segmentedTrack.innerHTML = STEPS.map(function (st) {
-          const active = d.step === st.id;
-          let badge = '';
-          if (st.id === 2 && d.participants.length > 0) {
-            badge = `<span class="seg-badge tabular-nums">${d.participants.length}</span>`;
-          } else if (st.id === 3 && d.events.length > 0) {
-            badge = `<span class="seg-badge tabular-nums">${d.events.length}</span>`;
-          }
-          return `
-            <button
-              type="button"
-              data-step-tab="${st.id}"
-              class="apple-seg-tab ${active ? 'active' : ''}"
-              aria-current="${active ? 'step' : 'false'}"
-            >
-              <span>${esc(st.label)}</span>
-              ${badge}
-            </button>
-          `;
-        }).join('');
-
-        segmentedTrack.querySelectorAll('button[data-step-tab]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            const curr = getCurrentDraft();
-            if (!curr) return;
-            ui.openTimePicker = null;
-            curr.step = Number(btn.getAttribute('data-step-tab'));
-            persistCurrentDraft();
-            render(true);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          });
         });
 
         // Bottennavigering
@@ -2264,8 +2743,7 @@
           btnNextStep.disabled = ui.exporting;
         } else {
           const nextStep = STEPS[d.step];
-          const nextName = nextStep ? nextStep.label.replace(/^\d+\.\s*/, '') : 'nästa steg';
-          btnNextStepLabel.textContent = `Fortsätt till ${nextName}`;
+          btnNextStepLabel.textContent = nextStep ? `Nästa: ${nextStep.short} →` : 'Nästa →';
           btnNextStep.disabled = false;
         }
       }
@@ -2273,7 +2751,7 @@
       btnPrevStep.addEventListener('click', function () {
         const d = getCurrentDraft();
         if (!d || d.step <= 1) return;
-        ui.openTimePicker = null;
+        ui.openPicker = null;
         d.step -= 1;
         persistCurrentDraft();
         render(true);
@@ -2283,7 +2761,7 @@
       btnNextStep.addEventListener('click', function () {
         const d = getCurrentDraft();
         if (!d) return;
-        ui.openTimePicker = null;
+        ui.openPicker = null;
         if (d.step < 4) {
           d.step += 1;
           persistCurrentDraft();
@@ -2297,13 +2775,169 @@
       // ---------------------------------------------------------------------
       // 8. STARTSIDA: MINA UTKAST
       // ---------------------------------------------------------------------
+      function filterDraftsByQuery(list, rawQuery) {
+        const q = String(rawQuery || '').trim().toLowerCase();
+        if (!q) return list;
+        return list.filter(function (d) {
+          const b = d.brief || {};
+          const title = (b.title && b.title.trim() ? b.title.trim() : 'Namnlös sändning').toLowerCase();
+          const organizer = String(b.organizer || '').toLowerCase();
+          const organizerEmail = String(b.organizerEmail || '').toLowerCase();
+          const isoDate = String(b.date || '').toLowerCase();
+          const swedishDate = formatSwedishDateOnly(b.date).toLowerCase();
+          const timeRange = `${b.startTime || ''}–${b.endTime || ''}`.toLowerCase();
+          return (
+            title.includes(q) ||
+            organizer.includes(q) ||
+            organizerEmail.includes(q) ||
+            isoDate.includes(q) ||
+            swedishDate.includes(q) ||
+            timeRange.includes(q)
+          );
+        });
+      }
+
+      function buildHomeDraftCardsHtml(filteredDrafts) {
+        if (filteredDrafts.length === 0) {
+          return `
+            <div class="surface-card" style="padding: 2.5rem 1.5rem; text-align: center;">
+              <div style="font-size: 0.98rem; font-weight: 600; color: var(--text-primary);">
+                Inga utkast matchar sökningen
+              </div>
+              <p class="page-subtitle" style="margin: 0.3rem auto 1.15rem; max-width: 340px;">
+                Prova att söka på ett annat sändningsnamn, datum eller handläggare.
+              </p>
+              <button id="btn-empty-search-reset" type="button" class="btn btn-secondary btn-sm">
+                Rensa sökning
+              </button>
+            </div>
+          `;
+        }
+
+        return filteredDrafts
+          .map(function (d) {
+            const b = d.brief || {};
+            const title = b.title && b.title.trim() ? b.title.trim() : 'Namnlös sändning';
+            const dateLine = formatSwedishDateLine(b.date, b.startTime, b.endTime);
+            const stepObj = STEPS.find(function (s) { return s.id === d.step; }) || STEPS[0];
+            const metaLine = [
+              dateLine,
+              b.organizer ? b.organizer.trim() : '',
+              `${d.participants.length} medverkande`,
+              `${d.events.length} moment`,
+              stepObj.label,
+            ]
+              .filter(Boolean)
+              .join(' · ');
+
+            return `
+              <div class="surface-card" style="padding: 1.05rem 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.85rem;">
+                <div data-open-row="${esc(d.id)}" style="min-width: 0; flex: 1; cursor: pointer;">
+                  <div style="font-size: 1rem; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    ${esc(title)}
+                  </div>
+                  <div class="tabular-nums" style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.18rem;">
+                    ${esc(metaLine)}
+                  </div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;">
+                  <span class="tabular-nums" style="font-size: 0.78rem; color: var(--text-tertiary); margin-right: 0.35rem;">
+                    ${esc(formatRelativeSaved(d.updatedAt))}
+                  </span>
+                  <button type="button" data-dup-draft="${esc(d.id)}" class="btn btn-ghost btn-sm">
+                    Duplicera
+                  </button>
+                  <button type="button" data-del-draft="${esc(d.id)}" class="btn btn-danger-ghost btn-sm">
+                    Ta bort
+                  </button>
+                  <button type="button" data-open-draft="${esc(d.id)}" class="btn btn-primary btn-sm">
+                    Fortsätt
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function bindHomeDraftCardEvents(containerEl) {
+        if (!containerEl) return;
+
+        const resetBtn = containerEl.querySelector('#btn-empty-search-reset');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', function () {
+            ui.homeSearchQuery = '';
+            const searchInp = document.getElementById('home-search-input');
+            const clearBtn = document.getElementById('home-search-clear');
+            if (searchInp) searchInp.value = '';
+            if (clearBtn) clearBtn.classList.add('hidden');
+            updateHomeDraftListInPlace();
+            if (searchInp) searchInp.focus();
+          });
+        }
+
+        containerEl.querySelectorAll('[data-open-row], [data-open-draft]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            const id = el.getAttribute('data-open-row') || el.getAttribute('data-open-draft');
+            openEditor(id);
+          });
+        });
+
+        containerEl.querySelectorAll('button[data-dup-draft]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-dup-draft');
+            const orig = drafts.find(function (item) { return item.id === id; });
+            if (!orig) return;
+            const copy = normalizeDraft(JSON.parse(JSON.stringify(orig)), makeId('draft'));
+            const name = copy.brief.title && copy.brief.title.trim() ? copy.brief.title.trim() : 'Namnlös sändning';
+            copy.brief.title = `${name} (kopia)`;
+            copy.updatedAt = new Date().toISOString();
+            drafts.unshift(copy);
+            saveAllDrafts(drafts);
+            updateHomeDraftListInPlace();
+            showToast('Utkast duplicerat.');
+          });
+        });
+
+        containerEl.querySelectorAll('button[data-del-draft]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-del-draft');
+            const target = drafts.find(function (item) { return item.id === id; });
+            if (!target) return;
+            const snapshot = JSON.parse(JSON.stringify(target));
+            drafts = drafts.filter(function (item) { return item.id !== id; });
+            saveAllDrafts(drafts);
+            if (drafts.length === 0) {
+              ui.homeSearchQuery = '';
+              render(false);
+            } else {
+              updateHomeDraftListInPlace();
+            }
+            const name = target.brief.title && target.brief.title.trim() ? target.brief.title.trim() : 'Namnlös sändning';
+            showToast(`Tog bort "${name}".`, { kind: 'restore_deleted_draft', draft: snapshot }, 'Ångra');
+          });
+        });
+      }
+
+      function updateHomeDraftListInPlace() {
+        const listContainer = document.getElementById('home-drafts-list');
+        if (!listContainer) {
+          render(false);
+          return;
+        }
+        const filtered = filterDraftsByQuery(drafts, ui.homeSearchQuery);
+        listContainer.innerHTML = buildHomeDraftCardsHtml(filtered);
+        bindHomeDraftCardEvents(listContainer);
+      }
+
       function renderHome(animate) {
         if (drafts.length === 0) {
           appRoot.innerHTML = `
             <section class="${animate ? 'view-enter' : ''}">
               <div class="surface-card" style="padding: 3.5rem 1.5rem; text-align: center; max-width: 520px; margin: 2rem auto;">
-                <h1 class="section-heading" style="font-size: 1.55rem;">Mina utkast</h1>
-                <p class="section-subtitle" style="margin: 0.6rem auto 1.65rem; max-width: 390px;">
+                <h1 class="page-title" style="font-size: 1.55rem;">Mina utkast</h1>
+                <p class="page-subtitle" style="margin: 0.6rem auto 1.65rem; max-width: 390px;">
                   Planera körscheman, ordna talare och exportera en färdigformaterad Excel-fil på några minuter.
                 </p>
                 <button id="btn-empty-new" type="button" class="btn btn-primary" style="padding: 0.65rem 1.35rem; font-size: 0.92rem;">
@@ -2316,111 +2950,32 @@
           return;
         }
 
-        const rowsHtml = drafts
-          .map(function (d) {
-            const b = d.brief || {};
-            const title = b.title && b.title.trim() ? b.title.trim() : 'Namnlös sändning';
-            const dateLine = formatSwedishDateLine(b.date, b.startTime, b.endTime);
-            const stepObj = STEPS.find(function (s) { return s.id === d.step; }) || STEPS[0];
-            const subLine = [
-              dateLine,
-              `${d.participants.length} medverkande`,
-              `${d.events.length} moment`,
-              stepObj.label,
-            ]
-              .filter(Boolean)
-              .join(' · ');
-
-            return `
-              <div class="grouped-row">
-                <div class="row-summary-bar" data-open-row="${esc(d.id)}">
-                  <div style="min-width: 0; flex: 1;">
-                    <div style="font-size: 0.98rem; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                      ${esc(title)}
-                    </div>
-                    <div class="tabular-nums" style="font-size: 0.81rem; color: var(--text-secondary); margin-top: 0.15rem;">
-                      ${esc(subLine)}
-                    </div>
-                  </div>
-
-                  <div class="row-right-cluster" onclick="event.stopPropagation();">
-                    <span class="tabular-nums" style="font-size: 0.78rem; color: var(--text-tertiary); margin-right: 0.35rem;">
-                      ${esc(formatRelativeSaved(d.updatedAt))}
-                    </span>
-                    <button type="button" data-dup-draft="${esc(d.id)}" class="btn btn-ghost btn-sm">
-                      Duplicera
-                    </button>
-                    <button type="button" data-del-draft="${esc(d.id)}" class="btn btn-danger-ghost btn-sm">
-                      Ta bort
-                    </button>
-                    <button type="button" data-open-draft="${esc(d.id)}" class="btn btn-secondary btn-sm">
-                      Fortsätt
-                    </button>
-                  </div>
-                </div>
-              </div>
-            `;
-          })
-          .join('');
+        const filtered = filterDraftsByQuery(drafts, ui.homeSearchQuery);
 
         appRoot.innerHTML = `
-          <section class="${animate ? 'view-enter' : ''}">
-            <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1rem;">
+          <section class="container-820 ${animate ? 'view-enter' : ''}">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1.15rem;">
               <div>
-                <h1 class="section-heading">Mina utkast</h1>
-                <p class="section-subtitle">Dina körscheman sparas automatiskt i webbläsaren.</p>
+                <h1 class="page-title">Mina utkast</h1>
+                <p class="page-subtitle">Dina körscheman sparas automatiskt i webbläsaren.</p>
               </div>
-              <span class="tabular-nums" style="font-size: 0.82rem; color: var(--text-secondary);">
-                ${drafts.length} utkast
-              </span>
+              <button id="btn-home-new" type="button" class="btn btn-primary">
+                + Nytt körschema
+              </button>
             </div>
 
-            <div class="grouped-list">
-              ${rowsHtml}
+            <div id="home-drafts-list" style="display: flex; flex-direction: column; gap: 0.65rem;">
+              ${buildHomeDraftCardsHtml(filtered)}
             </div>
           </section>
         `;
 
-        appRoot.querySelectorAll('[data-open-row], [data-open-draft]').forEach(function (el) {
-          el.addEventListener('click', function () {
-            const id = el.getAttribute('data-open-row') || el.getAttribute('data-open-draft');
-            openEditor(id);
-          });
-        });
-
-        appRoot.querySelectorAll('button[data-dup-draft]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            const id = btn.getAttribute('data-dup-draft');
-            const orig = drafts.find(function (item) { return item.id === id; });
-            if (!orig) return;
-            const copy = normalizeDraft(JSON.parse(JSON.stringify(orig)), makeId('draft'));
-            const name = copy.brief.title && copy.brief.title.trim() ? copy.brief.title.trim() : 'Namnlös sändning';
-            copy.brief.title = `${name} (kopia)`;
-            copy.updatedAt = new Date().toISOString();
-            drafts.unshift(copy);
-            saveAllDrafts(drafts);
-            render(false);
-            showToast(`Duplicerade "${name}".`);
-          });
-        });
-
-        appRoot.querySelectorAll('button[data-del-draft]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            const id = btn.getAttribute('data-del-draft');
-            const target = drafts.find(function (item) { return item.id === id; });
-            if (!target) return;
-            const snapshot = JSON.parse(JSON.stringify(target));
-            drafts = drafts.filter(function (item) { return item.id !== id; });
-            saveAllDrafts(drafts);
-            render(false);
-            const name = target.brief.title && target.brief.title.trim() ? target.brief.title.trim() : 'Namnlös sändning';
-            showToast(`Tog bort "${name}".`, { kind: 'restore_deleted_draft', draft: snapshot }, 'Ångra');
-          });
-        });
+        document.getElementById('btn-home-new').addEventListener('click', createAndOpenNewDraft);
+        bindHomeDraftCardEvents(document.getElementById('home-drafts-list'));
       }
 
       // ---------------------------------------------------------------------
-      // 9. STEG 1: SÄNDNING (SKRÄDDARSYDD APPLE-TIDVÄLJARE UTAN OVERHEAD)
+      // 9. STEG 1: SÄNDNING (APPLE DATUMVÄLJARE, TIDVÄLJARE & SLUTTID >= STARTTID)
       // ---------------------------------------------------------------------
       function normalizeTypedHHMM(raw) {
         const cleaned = String(raw || '').trim().replace('.', ':');
@@ -2432,27 +2987,152 @@
         return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
       }
 
-      function buildAppleTimePicker(fieldKey, labelText, currentValue) {
-        const isOpen = ui.openTimePicker === fieldKey;
+      function applyStartTimeUpdate(curr, newStartHHMM) {
+        const oldStartMins = parseTimeToMins(curr.brief.startTime);
+        const oldEndMins = parseTimeToMins(curr.brief.endTime);
+        const prevDur = Math.max(0, oldEndMins - oldStartMins);
+
+        const newStartMins = parseTimeToMins(newStartHHMM);
+        curr.brief.startTime = minsToHHMM(newStartMins);
+
+        if (oldEndMins < newStartMins) {
+          curr.brief.endTime = minsToClampedDayHHMM(newStartMins + prevDur);
+        }
+      }
+
+      function applyEndTimeUpdate(curr, candidateEndHHMM) {
+        const startMins = parseTimeToMins(curr.brief.startTime);
+        const candMins = parseTimeToMins(candidateEndHHMM);
+        const clampedMins = Math.max(startMins, candMins);
+        curr.brief.endTime = minsToHHMM(clampedMins);
+      }
+
+      function buildAppleDatePicker(currentIsoDate) {
+        const isOpen = ui.openPicker === 'date';
+        const displayLabel = formatSwedishDateOnly(currentIsoDate);
+        const todayIso = getTodayIsoDate();
+
+        let popoverHtml = '';
+        if (isOpen) {
+          const monthNames = [
+            'Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni',
+            'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December',
+          ];
+          const weekdays = ['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön'];
+
+          const y = ui.calViewYear;
+          const m = ui.calViewMonth;
+          const firstOfMonth = new Date(y, m, 1);
+          const mondayOffset = (firstOfMonth.getDay() + 6) % 7;
+          const gridStart = new Date(y, m, 1 - mondayOffset);
+
+          const cellsHtml = [];
+          for (let i = 0; i < 42; i++) {
+            const cellDate = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+            const cellIso = toIsoDateStr(cellDate.getFullYear(), cellDate.getMonth(), cellDate.getDate());
+            const isOutside = cellDate.getMonth() !== m;
+            const isToday = cellIso === todayIso;
+            const isSelected = cellIso === currentIsoDate;
+
+            const cls = [
+              'cal-day-btn',
+              'tabular-nums',
+              isOutside ? 'is-outside' : '',
+              isToday ? 'is-today' : '',
+              isSelected ? 'is-selected' : '',
+            ]
+              .filter(Boolean)
+              .join(' ');
+
+            cellsHtml.push(
+              `<button type="button" data-dp-day="${cellIso}" aria-label="${esc(formatSwedishDateOnly(cellIso))}" class="${cls}">${cellDate.getDate()}</button>`
+            );
+          }
+
+          popoverHtml = `
+            <div class="apple-glass-popover apple-date-popover" data-picker-popover="date">
+              <div class="cal-header">
+                <span class="cal-month-label">${esc(monthNames[m])} ${y}</span>
+                <div class="cal-nav-group">
+                  <button type="button" data-dp-nav="-1" class="cal-nav-btn" aria-label="Föregående månad">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                  </button>
+                  <button type="button" data-dp-nav="1" class="cal-nav-btn" aria-label="Nästa månad">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="cal-weekdays-grid">
+                ${weekdays.map(function (wd) { return `<div class="cal-weekday-cell">${wd}</div>`; }).join('')}
+              </div>
+
+              <div class="cal-days-grid">
+                ${cellsHtml.join('')}
+              </div>
+
+              <div class="cal-footer">
+                <button type="button" data-dp-today="1" class="btn btn-ghost btn-sm" style="color:var(--accent-blue); font-weight:600; padding-left:0.45rem; padding-right:0.45rem;">
+                  Idag
+                </button>
+                <button type="button" data-picker-close="1" class="btn btn-primary btn-sm">
+                  Klar
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="picker-field-wrap" data-picker-wrapper="date">
+            <label class="field-label">Datum</label>
+            <button
+              type="button"
+              data-picker-trigger="date"
+              aria-expanded="${isOpen ? 'true' : 'false'}"
+              class="picker-pill-trigger tabular-nums ${isOpen ? 'is-open' : ''}"
+            >
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(displayLabel)}</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-left:0.4rem;">
+                <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </button>
+            ${popoverHtml}
+          </div>
+        `;
+      }
+
+      function buildAppleTimePicker(fieldKey, labelText, currentValue, minAllowedMins) {
+        const isOpen = ui.openPicker === fieldKey;
         const safeVal = /^\d{2}:\d{2}$/.test(currentValue || '') ? currentValue : '12:00';
         const parts = safeVal.split(':');
         const selHour = parts[0];
         const selMin = parts[1];
+        const selHourNum = Number(selHour);
+        const minHourAllowed = minAllowedMins != null ? Math.floor(minAllowedMins / 60) : 0;
+        const minMinuteAllowed =
+          minAllowedMins != null && selHourNum === minHourAllowed ? minAllowedMins % 60 : 0;
 
         let popoverHtml = '';
         if (isOpen) {
           const hoursHtml = Array.from({ length: 24 }, function (_, h) {
             const hh = String(h).padStart(2, '0');
-            return `<button type="button" data-tp-hour="${hh}" data-tp-field="${fieldKey}" aria-label="Timme ${hh}" class="time-drum-opt tabular-nums ${hh === selHour ? 'selected' : ''}">${hh}</button>`;
+            const disabled = minAllowedMins != null && h < minHourAllowed;
+            return `<button type="button" data-tp-hour="${hh}" data-tp-field="${fieldKey}" ${disabled ? 'disabled' : ''} aria-label="Timme ${hh}" class="time-drum-opt tabular-nums ${hh === selHour ? 'selected' : ''}">${hh}</button>`;
           }).join('');
 
           const minsHtml = Array.from({ length: 12 }, function (_, idx) {
-            const mm = String(idx * 5).padStart(2, '0');
-            return `<button type="button" data-tp-min="${mm}" data-tp-field="${fieldKey}" aria-label="Minut ${mm}" class="time-drum-opt tabular-nums ${mm === selMin ? 'selected' : ''}">${mm}</button>`;
+            const mVal = idx * 5;
+            const mm = String(mVal).padStart(2, '0');
+            const disabled = minAllowedMins != null && selHourNum === minHourAllowed && mVal < minMinuteAllowed;
+            return `<button type="button" data-tp-min="${mm}" data-tp-field="${fieldKey}" ${disabled ? 'disabled' : ''} aria-label="Minut ${mm}" class="time-drum-opt tabular-nums ${mm === selMin ? 'selected' : ''}">${mm}</button>`;
           }).join('');
 
           popoverHtml = `
-            <div class="apple-time-popover" data-tp-popover="${fieldKey}">
+            <div class="apple-glass-popover apple-time-popover" data-picker-popover="${fieldKey}">
               <div class="time-popover-top">
                 <input
                   type="text"
@@ -2463,7 +3143,7 @@
                   aria-label="Skriv exakt klockslag"
                   class="time-exact-input tabular-nums"
                 />
-                <button type="button" data-tp-close="1" class="btn btn-primary btn-sm">Klar</button>
+                <button type="button" data-picker-close="1" class="btn btn-primary btn-sm">Klar</button>
               </div>
               <div class="time-cols-grid">
                 <div class="time-drum-scroll" data-tp-scroll-h="${fieldKey}">${hoursHtml}</div>
@@ -2475,13 +3155,13 @@
         }
 
         return `
-          <div class="time-picker-field" data-tp-wrapper="${fieldKey}">
+          <div class="picker-field-wrap" data-picker-wrapper="${fieldKey}">
             <label class="field-label">${esc(labelText)}</label>
             <button
               type="button"
-              data-tp-trigger="${fieldKey}"
+              data-picker-trigger="${fieldKey}"
               aria-expanded="${isOpen ? 'true' : 'false'}"
-              class="time-pill-trigger tabular-nums ${isOpen ? 'is-open' : ''}"
+              class="picker-pill-trigger tabular-nums ${isOpen ? 'is-open' : ''}"
             >
               <span>${esc(safeVal)}</span>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2498,13 +3178,14 @@
         const d = getCurrentDraft();
         if (!d) return;
         const b = d.brief;
-        const hasExtraDetails = Boolean(b.organizer || b.studioLocation || b.description);
+        const hasDescription = Boolean(b.description && b.description.trim());
+        const startMins = parseTimeToMins(b.startTime);
 
         appRoot.innerHTML = `
-          <section class="${animate ? 'view-enter' : ''}">
+          <section class="container-760 ${animate ? 'view-enter' : ''}">
             <div style="margin-bottom: 1.25rem;">
-              <h1 class="section-heading">Sändning</h1>
-              <p class="section-subtitle">Grunduppgifter, sändningstid och ansvarig handläggare.</p>
+              <h1 class="page-title">Sändning</h1>
+              <p class="page-subtitle">Grunduppgifter, sändningstid och ansvarig handläggare.</p>
             </div>
 
             <div class="surface-card" style="padding: 1.35rem;">
@@ -2519,57 +3200,62 @@
                 />
               </div>
 
-              <div class="grid-3">
+              <div class="grid-2" style="margin-bottom: 1.1rem;">
                 <div>
-                  <label for="s1-date" class="field-label">Datum</label>
-                  <input id="s1-date" type="date" class="apple-input tabular-nums" value="${esc(b.date)}" />
+                  <label for="s1-org" class="field-label">Ansvarig handläggare</label>
+                  <input
+                    id="s1-org"
+                    type="text"
+                    class="apple-input"
+                    value="${esc(b.organizer)}"
+                    placeholder="Förnamn Efternamn"
+                  />
                 </div>
-                ${buildAppleTimePicker('startTime', 'Starttid', b.startTime)}
-                ${buildAppleTimePicker('endTime', 'Sluttid', b.endTime)}
+                <div>
+                  <label for="s1-org-email" class="field-label">E-postadress (handläggare)</label>
+                  <input
+                    id="s1-org-email"
+                    type="email"
+                    class="apple-input"
+                    value="${esc(b.organizerEmail || '')}"
+                    placeholder="namn.efternamn@organisation.se"
+                  />
+                </div>
               </div>
 
-              <details class="apple-details" ${hasExtraDetails ? 'open' : ''}>
-                <summary aria-label="Visa eller dölj inställningar och beskrivning">
-                  <span>Inställningar &amp; beskrivning</span>
-                  <span class="disclosure-circle" aria-hidden="true">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="6 9 12 15 18 9"></polyline>
-                    </svg>
-                  </span>
-                </summary>
-
-                <div style="margin-top: 1rem;">
-                  <div class="grid-2" style="margin-bottom: 1rem;">
-                    <div>
-                      <label for="s1-org" class="field-label">Ansvarig handläggare</label>
-                      <input id="s1-org" type="text" class="apple-input" value="${esc(b.organizer)}" placeholder="Förnamn Efternamn" />
-                    </div>
-                    <div>
-                      <label for="s1-studio" class="field-label">Plats / Studio</label>
-                      <input id="s1-studio" type="text" class="apple-input" value="${esc(b.studioLocation)}" placeholder="T.ex. Studio 4F eller extern plats" />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label for="s1-desc" class="field-label">Kort beskrivning av sändningen</label>
-                    <textarea
-                      id="s1-desc"
-                      rows="3"
-                      class="apple-textarea"
-                      placeholder="Beskriv sändningens innehåll eller eventuella önskemål..."
-                    >${esc(b.description)}</textarea>
-                  </div>
-                </div>
-              </details>
+              <div class="grid-3">
+                ${buildAppleDatePicker(b.date)}
+                ${buildAppleTimePicker('startTime', 'Starttid', b.startTime, null)}
+                ${buildAppleTimePicker('endTime', 'Sluttid', b.endTime, startMins)}
+              </div>
             </div>
+
+            <details class="disclosure-card" ${hasDescription ? 'open' : ''}>
+              <summary aria-label="Beskrivning av sändningen">
+                <span>Beskrivning av sändningen</span>
+                <span class="disclosure-circle" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </span>
+              </summary>
+
+              <div class="disclosure-body">
+                <textarea
+                  id="s1-desc"
+                  rows="3"
+                  class="apple-textarea"
+                  placeholder="Beskriv sändningens innehåll eller eventuella önskemål..."
+                >${esc(b.description)}</textarea>
+              </div>
+            </details>
           </section>
         `;
 
         const pairs = [
           ['s1-title', 'title'],
-          ['s1-date', 'date'],
           ['s1-org', 'organizer'],
-          ['s1-studio', 'studioLocation'],
+          ['s1-org-email', 'organizerEmail'],
           ['s1-desc', 'description'],
         ];
         pairs.forEach(function (pair) {
@@ -2587,12 +3273,72 @@
           });
         });
 
-        // Apple-tidväljare
-        appRoot.querySelectorAll('button[data-tp-trigger]').forEach(function (btn) {
+        appRoot.querySelectorAll('button[data-picker-trigger]').forEach(function (btn) {
           btn.addEventListener('click', function (e) {
             e.stopPropagation();
-            const key = btn.getAttribute('data-tp-trigger');
-            ui.openTimePicker = ui.openTimePicker === key ? null : key;
+            const key = btn.getAttribute('data-picker-trigger');
+            if (ui.openPicker === key) {
+              ui.openPicker = null;
+            } else {
+              ui.openPicker = key;
+              if (key === 'date') {
+                const curr = getCurrentDraft();
+                const dp = parseIsoDateParts(curr ? curr.brief.date : getTodayIsoDate());
+                ui.calViewYear = dp.year;
+                ui.calViewMonth = dp.month;
+              }
+            }
+            renderStep1(false);
+          });
+        });
+
+        appRoot.querySelectorAll('button[data-picker-close]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            ui.openPicker = null;
+            renderStep1(false);
+          });
+        });
+
+        appRoot.querySelectorAll('button[data-dp-nav]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const delta = Number(btn.getAttribute('data-dp-nav')) || 0;
+            const shifted = new Date(ui.calViewYear, ui.calViewMonth + delta, 1);
+            ui.calViewYear = shifted.getFullYear();
+            ui.calViewMonth = shifted.getMonth();
+            renderStep1(false);
+          });
+        });
+
+        appRoot.querySelectorAll('button[data-dp-day]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const curr = getCurrentDraft();
+            if (!curr) return;
+            const iso = btn.getAttribute('data-dp-day');
+            curr.brief.date = iso;
+            const dp = parseIsoDateParts(iso);
+            ui.calViewYear = dp.year;
+            ui.calViewMonth = dp.month;
+            ui.openPicker = null;
+            persistCurrentDraft();
+            renderStep1(false);
+          });
+        });
+
+        appRoot.querySelectorAll('button[data-dp-today]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const curr = getCurrentDraft();
+            if (!curr) return;
+            const todayIso = getTodayIsoDate();
+            curr.brief.date = todayIso;
+            const dp = parseIsoDateParts(todayIso);
+            ui.calViewYear = dp.year;
+            ui.calViewMonth = dp.month;
+            ui.openPicker = null;
+            persistCurrentDraft();
             renderStep1(false);
           });
         });
@@ -2600,12 +3346,18 @@
         appRoot.querySelectorAll('button[data-tp-hour]').forEach(function (btn) {
           btn.addEventListener('click', function (e) {
             e.stopPropagation();
+            if (btn.disabled) return;
             const curr = getCurrentDraft();
             if (!curr) return;
             const key = btn.getAttribute('data-tp-field');
             const hh = btn.getAttribute('data-tp-hour');
             const prevParts = (curr.brief[key] || '12:00').split(':');
-            curr.brief[key] = `${hh}:${prevParts[1] || '00'}`;
+            const candidate = `${hh}:${prevParts[1] || '00'}`;
+            if (key === 'startTime') {
+              applyStartTimeUpdate(curr, candidate);
+            } else {
+              applyEndTimeUpdate(curr, candidate);
+            }
             persistCurrentDraft();
             renderStep1(false);
           });
@@ -2614,12 +3366,18 @@
         appRoot.querySelectorAll('button[data-tp-min]').forEach(function (btn) {
           btn.addEventListener('click', function (e) {
             e.stopPropagation();
+            if (btn.disabled) return;
             const curr = getCurrentDraft();
             if (!curr) return;
             const key = btn.getAttribute('data-tp-field');
             const mm = btn.getAttribute('data-tp-min');
             const prevParts = (curr.brief[key] || '12:00').split(':');
-            curr.brief[key] = `${prevParts[0] || '12'}:${mm}`;
+            const candidate = `${prevParts[0] || '12'}:${mm}`;
+            if (key === 'startTime') {
+              applyStartTimeUpdate(curr, candidate);
+            } else {
+              applyEndTimeUpdate(curr, candidate);
+            }
             persistCurrentDraft();
             renderStep1(false);
           });
@@ -2633,7 +3391,11 @@
             const key = inp.getAttribute('data-tp-typed');
             const valid = normalizeTypedHHMM(inp.value);
             if (valid) {
-              curr.brief[key] = valid;
+              if (key === 'startTime') {
+                applyStartTimeUpdate(curr, valid);
+              } else {
+                applyEndTimeUpdate(curr, valid);
+              }
               persistCurrentDraft();
               renderStep1(false);
             } else {
@@ -2644,23 +3406,15 @@
             if (e.key === 'Enter') {
               e.preventDefault();
               inp.blur();
-              ui.openTimePicker = null;
+              ui.openPicker = null;
               renderStep1(false);
             }
           });
         });
 
-        appRoot.querySelectorAll('button[data-tp-close]').forEach(function (btn) {
-          btn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            ui.openTimePicker = null;
-            renderStep1(false);
-          });
-        });
-
-        if (ui.openTimePicker) {
-          const hScroll = appRoot.querySelector(`[data-tp-scroll-h="${ui.openTimePicker}"]`);
-          const mScroll = appRoot.querySelector(`[data-tp-scroll-m="${ui.openTimePicker}"]`);
+        if (ui.openPicker === 'startTime' || ui.openPicker === 'endTime') {
+          const hScroll = appRoot.querySelector(`[data-tp-scroll-h="${ui.openPicker}"]`);
+          const mScroll = appRoot.querySelector(`[data-tp-scroll-m="${ui.openPicker}"]`);
           if (hScroll) {
             const selH = hScroll.querySelector('.selected');
             if (selH) hScroll.scrollTop = Math.max(0, selH.offsetTop - 64);
@@ -2673,9 +3427,9 @@
       }
 
       document.addEventListener('click', function (e) {
-        if (!ui.openTimePicker) return;
-        if (!e.target.closest('[data-tp-wrapper]')) {
-          ui.openTimePicker = null;
+        if (!ui.openPicker) return;
+        if (!e.target.closest('[data-picker-wrapper]')) {
+          ui.openPicker = null;
           const d = getCurrentDraft();
           if (viewMode === 'editor' && d && d.step === 1) {
             renderStep1(false);
@@ -2684,8 +3438,8 @@
       });
 
       document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && ui.openTimePicker) {
-          ui.openTimePicker = null;
+        if (e.key === 'Escape' && ui.openPicker) {
+          ui.openPicker = null;
           const d = getCurrentDraft();
           if (viewMode === 'editor' && d && d.step === 1) {
             renderStep1(false);
@@ -2694,14 +3448,15 @@
       });
 
       // ---------------------------------------------------------------------
-      // 10. STEG 2: MEDVERKANDE (DELTAGARLISTA)
+      // 10. STEG 2: MEDVERKANDE
       // ---------------------------------------------------------------------
       function resetNewParticipantForm() {
         ui.newPart = {
           name: '',
           title: '',
+          organization: '',
           mode: 'studio',
-          mobile: '',
+          email: '',
           error: '',
         };
       }
@@ -2723,10 +3478,7 @@
                   .map(function (p, idx) {
                     const isExpanded = ui.expandedParticipantId === p.id;
                     const isRemote = p.mode === 'remote';
-                    const subParts = [];
-                    if (p.title) subParts.push(p.title);
-                    if (isRemote && p.mobile) subParts.push(p.mobile);
-                    const subInfo = subParts.join(' · ') || (isRemote ? 'På distans' : 'På plats');
+                    const subInfo = buildParticipantSubline(p);
 
                     return `
                       <div data-participant-row="${esc(p.id)}" class="grouped-row ${isExpanded ? 'is-expanded' : ''}">
@@ -2769,7 +3521,7 @@
                         ${
                           isExpanded
                             ? `<div class="row-expanded-panel">
-                                <div class="grid-2" style="margin-bottom: 0.9rem;">
+                                <div class="grid-3" style="margin-bottom: 0.9rem;">
                                   <div>
                                     <label class="field-label">Namn</label>
                                     <input type="text" data-edit-p="name" data-pid="${esc(p.id)}" class="apple-input" value="${esc(p.name)}" />
@@ -2778,11 +3530,15 @@
                                     <label class="field-label">Titel</label>
                                     <input type="text" data-edit-p="title" data-pid="${esc(p.id)}" class="apple-input" value="${esc(p.title || '')}" />
                                   </div>
+                                  <div>
+                                    <label class="field-label">Organisation</label>
+                                    <input type="text" data-edit-p="organization" data-pid="${esc(p.id)}" class="apple-input" value="${esc(p.organization || '')}" placeholder="T.ex. SKR, Socialstyrelsen..." />
+                                  </div>
                                 </div>
 
                                 <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:1rem; margin-bottom: 0.9rem;">
                                   <div>
-                                    <span class="field-label">Medverkan</span>
+                                    <span class="field-label">Medverkandeform</span>
                                     <div class="inline-segmented">
                                       <button type="button" data-edit-pmode="studio" data-pid="${esc(p.id)}" class="inline-seg-btn ${!isRemote ? 'active' : ''}">På plats</button>
                                       <button type="button" data-edit-pmode="remote" data-pid="${esc(p.id)}" class="inline-seg-btn ${isRemote ? 'active' : ''}">På distans</button>
@@ -2791,9 +3547,9 @@
 
                                   ${
                                     isRemote
-                                      ? `<div style="flex:1; min-width:200px;">
-                                          <label class="field-label">Mobilnummer</label>
-                                          <input type="tel" data-edit-p="mobile" data-pid="${esc(p.id)}" class="apple-input tabular-nums" value="${esc(p.mobile || '')}" placeholder="070-123 45 67" />
+                                      ? `<div style="flex:1; min-width:220px;">
+                                          <label class="field-label">E-postadress (för utskick av möteslänk)</label>
+                                          <input type="email" data-edit-p="email" data-pid="${esc(p.id)}" class="apple-input" value="${esc(p.email || '')}" placeholder="namn@organisation.se" />
                                         </div>`
                                       : ''
                                   }
@@ -2817,14 +3573,14 @@
               </div>`;
 
         appRoot.innerHTML = `
-          <section class="${animate ? 'view-enter' : ''}">
+          <section class="container-760 ${animate ? 'view-enter' : ''}">
             <div style="margin-bottom: 1.25rem;">
-              <h1 class="section-heading">Medverkande</h1>
-              <p class="section-subtitle">Lägg till deltagare i den ordning de sitter i studion eller deltar på distans.</p>
+              <h1 class="page-title">Medverkande</h1>
+              <p class="page-subtitle">Lägg till deltagare i den ordning de medverkar i studion eller på distans.</p>
             </div>
 
             <form id="form-add-participant" class="surface-card" style="padding: 1.35rem; margin-bottom: 1.35rem;">
-              <div class="grid-2" style="margin-bottom: 1rem;">
+              <div class="grid-3" style="margin-bottom: 1rem;">
                 <div>
                   <label for="new-p-name" class="field-label">Namn</label>
                   <input id="new-p-name" type="text" class="apple-input" value="${esc(f.name)}" placeholder="Förnamn Efternamn" />
@@ -2833,13 +3589,17 @@
                   <label for="new-p-title" class="field-label">Titel</label>
                   <input id="new-p-title" type="text" class="apple-input" value="${esc(f.title)}" placeholder="T.ex. Moderator, Utredare..." />
                 </div>
+                <div>
+                  <label for="new-p-org" class="field-label">Organisation</label>
+                  <input id="new-p-org" type="text" class="apple-input" value="${esc(f.organization)}" placeholder="T.ex. SKR, Region Skåne..." />
+                </div>
               </div>
 
               <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem;">
                 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; flex: 1;">
                   <div>
-                    <span class="field-label">Medverkan</span>
-                    <div class="inline-segmented" role="group" aria-label="Medverkan">
+                    <span class="field-label">Medverkandeform</span>
+                    <div class="inline-segmented" role="group" aria-label="Medverkandeform">
                       <button type="button" data-new-pmode="studio" class="inline-seg-btn ${f.mode === 'studio' ? 'active' : ''}">På plats</button>
                       <button type="button" data-new-pmode="remote" class="inline-seg-btn ${f.mode === 'remote' ? 'active' : ''}">På distans</button>
                     </div>
@@ -2847,9 +3607,9 @@
 
                   ${
                     f.mode === 'remote'
-                      ? `<div style="min-width: 210px; flex: 1; max-width: 280px;">
-                          <label for="new-p-mobile" class="field-label">Mobilnummer</label>
-                          <input id="new-p-mobile" type="tel" class="apple-input tabular-nums" value="${esc(f.mobile)}" placeholder="070-123 45 67" />
+                      ? `<div style="min-width: 240px; flex: 1; max-width: 340px;">
+                          <label for="new-p-email" class="field-label">E-postadress (för utskick av möteslänk)</label>
+                          <input id="new-p-email" type="email" class="apple-input" value="${esc(f.email)}" placeholder="namn@organisation.se" />
                         </div>`
                       : ''
                   }
@@ -2867,7 +3627,7 @@
               }
             </form>
 
-            <p class="group-title">DELTAGARLISTA (${list.length})</p>
+            <p class="section-group-label">DELTAGARLISTA (${list.length})</p>
             ${listHtml}
           </section>
         `;
@@ -2875,7 +3635,8 @@
         [
           ['new-p-name', 'name'],
           ['new-p-title', 'title'],
-          ['new-p-mobile', 'mobile'],
+          ['new-p-org', 'organization'],
+          ['new-p-email', 'email'],
         ].forEach(function (pair) {
           const el = document.getElementById(pair[0]);
           if (el) {
@@ -2906,9 +3667,9 @@
           }
 
           const isRemote = ui.newPart.mode === 'remote';
-          const mobile = ui.newPart.mobile.trim();
-          if (isRemote && !mobile) {
-            ui.newPart.error = 'Ange mobilnummer för medverkande på distans.';
+          const email = ui.newPart.email.trim();
+          if (isRemote && !email) {
+            ui.newPart.error = 'Ange e-postadress för medverkande på distans.';
             renderStep2(false);
             return;
           }
@@ -2917,8 +3678,9 @@
             id: makeId('p'),
             name: name,
             title: ui.newPart.title.trim(),
+            organization: ui.newPart.organization.trim(),
             mode: ui.newPart.mode,
-            mobile: isRemote ? mobile : '',
+            email: isRemote ? email : '',
           });
 
           resetNewParticipantForm();
@@ -2980,12 +3742,7 @@
               const nameEl = appRoot.querySelector(`[data-part-name-display="${pid}"]`);
               const subEl = appRoot.querySelector(`[data-part-sub-display="${pid}"]`);
               if (nameEl) nameEl.textContent = updatedPart.name || 'Namnlös';
-              if (subEl) {
-                const subParts = [];
-                if (updatedPart.title) subParts.push(updatedPart.title);
-                if (updatedPart.mode === 'remote' && updatedPart.mobile) subParts.push(updatedPart.mobile);
-                subEl.textContent = subParts.join(' · ') || (updatedPart.mode === 'remote' ? 'På distans' : 'På plats');
-              }
+              if (subEl) subEl.textContent = buildParticipantSubline(updatedPart);
             }
             if (field === 'name') {
               curr.events = curr.events.map(function (ev) {
@@ -3011,7 +3768,7 @@
               if (p.id !== pid) return p;
               return Object.assign({}, p, {
                 mode: mode,
-                mobile: mode === 'remote' ? p.mobile : '',
+                email: mode === 'remote' ? p.email : '',
               });
             });
             persistCurrentDraft();
@@ -3255,20 +4012,30 @@
         `;
       }
 
-      function buildEventSublineText(ev, participants) {
+      function buildEventBadgesHtml(ev, participants) {
         if (!ev || ev.type === 'pause' || ev.type === 'enter' || ev.type === 'exit') return '';
-        const participantMap = new Map(participants.map(function (p) { return [p.id, p]; }));
-        const speakerNames = (ev.participantIds || [])
-          .map(function (id) { return participantMap.get(id); })
-          .filter(Boolean)
-          .map(function (s) { return s.name; });
+        const badges = [];
+        const validSpeakers = (ev.participantIds || [])
+          .map(function (id) {
+            return participants.find(function (p) { return p.id === id; });
+          })
+          .filter(Boolean);
 
-        const parts = [];
-        if (speakerNames.length > 0) parts.push(speakerNames.join(', '));
+        validSpeakers.forEach(function (sp) {
+          badges.push(`<span class="ev-meta-badge">${esc(sp.name)}</span>`);
+        });
+
         const matLabel = formatMaterialLabel(ev);
-        if (matLabel) parts.push(matLabel);
-        if (ev.notes) parts.push(ev.notes);
-        return parts.join(' · ');
+        if (matLabel) {
+          badges.push(`<span class="ev-meta-badge">${esc(matLabel)}</span>`);
+        }
+
+        if (ev.notes && ev.notes.trim()) {
+          badges.push(`<span class="ev-meta-badge">${esc(ev.notes.trim())}</span>`);
+        }
+
+        if (badges.length === 0) return '';
+        return `<div style="display:flex; flex-wrap:wrap; gap:0.3rem; margin-top:0.28rem;">${badges.join('')}</div>`;
       }
 
       function updateEventRowInPlace(evId) {
@@ -3292,11 +4059,9 @@
           toInp.value = String(Math.max(1, Math.round(Number(ev.pptTo) || 1)));
         }
 
-        const subLineText = buildEventSublineText(ev, d.participants);
-        const subEl = appRoot.querySelector(`[data-row-subline="${evId}"]`);
-        if (subEl) {
-          subEl.textContent = subLineText;
-          subEl.classList.toggle('hidden', !subLineText);
+        const badgesWrap = appRoot.querySelector(`[data-row-badges="${evId}"]`);
+        if (badgesWrap) {
+          badgesWrap.innerHTML = buildEventBadgesHtml(ev, d.participants);
         }
       }
 
@@ -3366,7 +4131,11 @@
           .map(function (key) {
             const meta = BLOCK_TYPES[key];
             return `
-              <button type="button" data-add-ev="${key}" class="add-pill-btn">
+              <button
+                type="button"
+                data-add-ev="${key}"
+                class="add-pill-btn"
+              >
                 <span class="status-dot" style="background-color: ${meta.dotColor};" aria-hidden="true"></span>
                 <span>+ ${esc(meta.label)}</span>
               </button>
@@ -3379,14 +4148,14 @@
             ? `<div class="surface-card" style="padding: 2.25rem 1.5rem; text-align: center; color: var(--text-secondary); font-size: 0.9rem;">
                 Körschemat är tomt. Lägg till ditt första moment med knapparna ovan.
               </div>`
-            : `<div id="schedule-list" class="grouped-list">
+            : `<div id="schedule-list" class="timeline-stack">
                 ${analysis.rows
                   .map(function (ev, idx) {
                     const meta = ev.meta;
                     const isExpanded = ui.expandedEventId === ev.id;
                     const isPause = ev.type === 'pause';
                     const isTransition = ev.type === 'enter' || ev.type === 'exit';
-                    const subLine = buildEventSublineText(ev, d.participants);
+                    const badgesHtml = buildEventBadgesHtml(ev, d.participants);
 
                     let editorHtml = '';
                     if (isExpanded) {
@@ -3398,9 +4167,9 @@
                           </div>
                         `;
                       } else if (isTransition) {
-                        const selectedPid = ev.participantIds && ev.participantIds[0] ? ev.participantIds[0] : '';
+                        const selectedPid = (ev.participantIds && ev.participantIds[0]) || '';
                         const optionsHtml =
-                          `<option value="">Välj person från deltagarlistan...</option>` +
+                          `<option value="">Välj person...</option>` +
                           d.participants
                             .map(function (p) {
                               return `<option value="${esc(p.id)}" ${p.id === selectedPid ? 'selected' : ''}>${esc(p.name)}</option>`;
@@ -3461,7 +4230,7 @@
                           </div>
 
                           <div>
-                            <label class="field-label">Anteckning till tekniker</label>
+                            <label class="field-label">Anteckning / regi</label>
                             <input type="text" data-ev-field="notes" data-ev-id="${esc(ev.id)}" class="apple-input" value="${esc(ev.notes || '')}" placeholder="T.ex. bildväxling, vinjett eller ljudsignal..." />
                           </div>
                         `;
@@ -3469,7 +4238,10 @@
                     }
 
                     return `
-                      <div data-event-row="${esc(ev.id)}" class="grouped-row ${isExpanded ? 'is-expanded' : ''}">
+                      <div
+                        data-event-row="${esc(ev.id)}"
+                        class="timeline-card ${isExpanded ? 'is-expanded' : ''}"
+                      >
                         <div class="row-summary-bar" data-ev-toggle="${esc(ev.id)}">
                           <div class="row-left-cluster">
                             <span
@@ -3479,28 +4251,19 @@
                               aria-label="Dra för att flytta moment"
                             >⋮⋮</span>
 
-                            <span class="status-dot" style="background-color: ${meta.dotColor};" title="${esc(meta.label)}"></span>
-
                             <span
                               data-row-range="${esc(ev.id)}"
                               class="tabular-nums"
-                              style="font-size: 0.81rem; font-weight: 600; color: var(--text-secondary); min-width: 86px; flex-shrink: 0;"
+                              style="font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); min-width: 88px; flex-shrink: 0;"
                             >${ev.startFormatted}–${ev.endFormatted}</span>
 
+                            <span class="status-dot" style="background-color: ${meta.dotColor};" aria-hidden="true"></span>
+
                             <div style="min-width: 0; flex: 1;">
-                              <div style="display: flex; align-items: center; gap: 0.45rem;">
-                                <span data-row-title="${esc(ev.id)}" style="font-size: 0.93rem; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                                  ${esc(ev.displayTitle)}
-                                </span>
-                                <span style="font-size: 0.74rem; color: var(--text-tertiary); flex-shrink: 0;">
-                                  ${esc(meta.label)}
-                                </span>
+                              <div data-row-title="${esc(ev.id)}" style="font-size: 0.94rem; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                ${esc(ev.displayTitle)}
                               </div>
-                              <div
-                                data-row-subline="${esc(ev.id)}"
-                                class="${subLine ? '' : 'hidden'}"
-                                style="font-size: 0.8rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px;"
-                              >${esc(subLine)}</div>
+                              <div data-row-badges="${esc(ev.id)}">${badgesHtml}</div>
                             </div>
                           </div>
 
@@ -3508,7 +4271,7 @@
                             <span
                               data-row-dur="${esc(ev.id)}"
                               class="tabular-nums"
-                              style="display:inline-flex; align-items:center; padding:0.16rem 0.55rem; border-radius:999px; background:#F2F2F7; font-size:0.78rem; font-weight:600; color:var(--text-secondary); margin-right:0.2rem;"
+                              style="font-size: 0.79rem; font-weight: 600; color: var(--text-secondary); margin-right: 0.2rem;"
                             >${ev.durationMin} min</span>
                             <button type="button" data-ev-up="${idx}" ${idx === 0 ? 'disabled' : ''} class="btn btn-ghost btn-icon-sq" title="Flytta upp" aria-label="Flytta upp">↑</button>
                             <button type="button" data-ev-down="${idx}" ${idx === analysis.rows.length - 1 ? 'disabled' : ''} class="btn btn-ghost btn-icon-sq" title="Flytta ner" aria-label="Flytta ner">↓</button>
@@ -3549,11 +4312,11 @@
               </div>`;
 
         appRoot.innerHTML = `
-          <section class="${animate ? 'view-enter' : ''}">
+          <section class="container-820 ${animate ? 'view-enter' : ''}">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem; margin-bottom: 1rem;">
               <div>
-                <h1 class="section-heading">Körschema</h1>
-                <p id="s3-time-summary" class="section-subtitle tabular-nums">
+                <h1 class="page-title">Körschema</h1>
+                <p id="s3-time-summary" class="page-subtitle tabular-nums">
                   Start <strong>${esc(d.brief.startTime)}</strong> · Beräknat slut <strong>${bal.endFormatted}</strong>
                 </p>
               </div>
@@ -3627,7 +4390,6 @@
           });
         });
 
-        // Minutreglage (uppdaterar tider direkt i DOM utan att rita om sidan)
         appRoot.querySelectorAll('input[data-step-input]').forEach(function (inp) {
           inp.addEventListener('input', function () {
             const curr = getCurrentDraft();
@@ -3739,7 +4501,6 @@
           });
         });
 
-        // Dropdown och PowerPoint-bildintervall (Zero-flicker in-place DOM-uppdatering)
         appRoot.querySelectorAll('select[data-mat-source]').forEach(function (sel) {
           sel.addEventListener('change', function () {
             const curr = getCurrentDraft();
@@ -3831,11 +4592,9 @@
             if (pptPreviewEl && targetEv) {
               pptPreviewEl.textContent = `Visas som ${formatMaterialLabel(targetEv)}`;
             }
-            const subEl = appRoot.querySelector(`[data-row-subline="${id}"]`);
-            if (subEl && targetEv) {
-              const subLineText = buildEventSublineText(targetEv, curr.participants);
-              subEl.textContent = subLineText;
-              subEl.classList.toggle('hidden', !subLineText);
+            const badgesWrap = appRoot.querySelector(`[data-row-badges="${id}"]`);
+            if (badgesWrap && targetEv) {
+              badgesWrap.innerHTML = buildEventBadgesHtml(targetEv, curr.participants);
             }
           });
           inp.addEventListener('blur', function () {
@@ -3904,25 +4663,24 @@
       }
 
       // ---------------------------------------------------------------------
-      // 12. STEG 4: GRANSKA & EXPORTERA
+      // 12. STEG 4: GRANSKA & EXPORTERA (DOV PASTELL + VÄNSTERKANT)
       // ---------------------------------------------------------------------
       function renderStep4(animate) {
         const d = getCurrentDraft();
         if (!d) return;
 
         const b = d.brief;
-        const planned = computeBroadcastDuration(b.startTime, b.endTime);
         const analysis = analyzeSchedule(b, d.participants, d.events);
         const dateLine = formatSwedishDateLine(b.date, b.startTime, b.endTime);
+        const organizerCellText = [b.organizer, b.organizerEmail].filter(Boolean).join(' · ') || '–';
 
         const studioCount = analysis.enrichedParticipants.filter(function (p) { return p.mode === 'studio'; }).length;
         const remoteCount = analysis.enrichedParticipants.length - studioCount;
-        const orgSubline = [b.studioLocation].filter(Boolean).join(' · ') || 'Plats ej angiven';
 
         const scheduleRowsHtml =
           analysis.rows.length === 0
             ? `<tr>
-                <td colspan="8" style="padding: 14px; color: var(--text-secondary); font-style: italic;">
+                <td colspan="6" style="padding: 14px; color: var(--text-secondary); font-style: italic;">
                   Inga moment inlagda i körschemat ännu.
                 </td>
               </tr>`
@@ -3937,15 +4695,9 @@
                   const extraStr = isPause ? '' : [ev.notes, ev.channelSummary].filter(Boolean).join(' · ');
 
                   return `
-                    <tr style="background-color: ${meta.excelRowBg};">
-                      <td style="font-weight: 700;">${esc(ev.startFormatted)}</td>
-                      <td>${esc(ev.endFormatted)}</td>
-                      <td style="font-weight: 600;">${ev.durationMin} min</td>
-                      <td>
-                        <span class="xl-pill" style="background-color: ${meta.dotColor};">
-                          ${esc(meta.excelTag)}
-                        </span>
-                      </td>
+                    <tr style="background-color: ${meta.pastelBg}; color: ${meta.pastelText};">
+                      <td style="font-weight: 700; border-left: 4px solid ${meta.accentHex}; white-space: nowrap;">${esc(`${ev.startFormatted}–${ev.endFormatted}`)}</td>
+                      <td style="font-weight: 600; white-space: nowrap;">${ev.durationMin} min</td>
                       <td style="font-weight: 700;">${esc(ev.displayTitle)}</td>
                       <td>${esc(speakersStr)}</td>
                       <td>${esc(matStr)}</td>
@@ -3958,35 +4710,41 @@
         const participantRowsHtml =
           analysis.enrichedParticipants.length === 0
             ? `<tr>
-                <td colspan="8" style="padding: 12px; color: var(--text-secondary); font-style: italic;">
+                <td colspan="6" style="padding: 12px; color: var(--text-secondary); font-style: italic;">
                   Inga medverkande tillagda
                 </td>
               </tr>`
             : analysis.enrichedParticipants
-                .map(function (p, idx) {
+                .map(function (p) {
                   const isRemote = p.mode === 'remote';
+                  const locationOrLink = isRemote ? p.email || '–' : 'I studio';
                   return `
                     <tr style="background: #FFFFFF;">
-                      <td style="text-align: center; font-weight: 700;">${idx + 1}</td>
-                      <td colspan="2" style="font-weight: 700;">${esc(p.name)}</td>
-                      <td colspan="2">${esc(p.title || '–')}</td>
+                      <td style="font-weight: 700;">${esc(p.name)}</td>
+                      <td>${esc(p.title || '–')}</td>
+                      <td>${esc(p.organization || '–')}</td>
                       <td>
-                        <span class="xl-pill" style="background-color: ${isRemote ? '#0071E3' : '#059669'};">
-                          ${esc(p.channel)}
+                        <span class="xl-pill" style="${
+                          isRemote
+                            ? 'background-color: #EBF4FC; color: #143954; border: 1px solid #1D6FA5;'
+                            : 'background-color: #E9F6F2; color: #103D30; border: 1px solid #156B54;'
+                        }">
+                          ${isRemote ? 'På distans' : 'På plats'}
                         </span>
                       </td>
-                      <td colspan="2">${esc(isRemote ? p.mobile || '–' : 'På plats')}</td>
+                      <td>${esc(locationOrLink)}</td>
+                      <td style="font-weight: 700;">${esc(p.channel)}</td>
                     </tr>
                   `;
                 })
                 .join('');
 
         appRoot.innerHTML = `
-          <section class="${animate ? 'view-enter' : ''}">
+          <section class="container-960 ${animate ? 'view-enter' : ''}">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1.25rem;">
               <div>
-                <h1 class="section-heading">Granska &amp; Exportera</h1>
-                <p class="section-subtitle">Kontrollera sammanställningen och ladda ner det färdiga Excel-dokumentet.</p>
+                <h1 class="page-title">Granska &amp; Exportera</h1>
+                <p class="page-subtitle">Kontrollera sammanställningen och ladda ner det färdiga Excel-dokumentet.</p>
               </div>
 
               <button id="btn-export-xlsx-top" type="button" class="btn btn-primary" ${ui.exporting ? 'disabled' : ''}>
@@ -3994,31 +4752,31 @@
               </button>
             </div>
 
-            <!-- Kompakt 4-kolumns översikt -->
+            <!-- 4 sammanfattningskort -->
             <div class="grid-4" style="margin-bottom: 1.35rem;">
               <div class="surface-card" style="padding: 1rem;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem;">
-                  <span style="font-size: 0.76rem; font-weight: 600; color: var(--text-secondary);">Sändning &amp; tid</span>
+                  <span style="font-size: 0.76rem; font-weight: 600; color: var(--text-secondary);">Sändning</span>
                   <button type="button" data-jump-step="1" style="background:none; border:none; padding:0; color:var(--accent-blue); font-size:0.76rem; font-weight:500; cursor:pointer;">Ändra</button>
                 </div>
                 <div style="font-size: 0.92rem; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                   ${esc(b.title || 'Namnlös sändning')}
                 </div>
-                <div class="tabular-nums" style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.15rem;">
-                  ${esc(dateLine)} · ${esc(planned.label)}
+                <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                  ${esc([b.organizer, b.organizerEmail].filter(Boolean).join(' · ') || 'Ingen handläggare angiven')}
                 </div>
               </div>
 
               <div class="surface-card" style="padding: 1rem;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem;">
-                  <span style="font-size: 0.76rem; font-weight: 600; color: var(--text-secondary);">Ansvarig &amp; plats</span>
+                  <span style="font-size: 0.76rem; font-weight: 600; color: var(--text-secondary);">Datum &amp; tid</span>
                   <button type="button" data-jump-step="1" style="background:none; border:none; padding:0; color:var(--accent-blue); font-size:0.76rem; font-weight:500; cursor:pointer;">Ändra</button>
                 </div>
-                <div style="font-size: 0.92rem; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                  ${esc(b.organizer || 'Ej angiven')}
+                <div class="tabular-nums" style="font-size: 0.92rem; font-weight: 600; color: var(--text-primary);">
+                  ${esc(formatSwedishDateOnly(b.date))}
                 </div>
-                <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                  ${esc(orgSubline)}
+                <div class="tabular-nums" style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.15rem;">
+                  ${esc(`${b.startTime}–${b.endTime}`)}
                 </div>
               </div>
 
@@ -4028,7 +4786,7 @@
                   <button type="button" data-jump-step="2" style="background:none; border:none; padding:0; color:var(--accent-blue); font-size:0.76rem; font-weight:500; cursor:pointer;">Ändra</button>
                 </div>
                 <div class="tabular-nums" style="font-size: 0.92rem; font-weight: 600; color: var(--text-primary);">
-                  ${analysis.enrichedParticipants.length} st totalt
+                  ${analysis.enrichedParticipants.length} medverkande
                 </div>
                 <div class="tabular-nums" style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.15rem;">
                   ${studioCount} på plats · ${remoteCount} på distans
@@ -4041,67 +4799,64 @@
                   <button type="button" data-jump-step="3" style="background:none; border:none; padding:0; color:var(--accent-blue); font-size:0.76rem; font-weight:500; cursor:pointer;">Ändra</button>
                 </div>
                 <div class="tabular-nums" style="font-size: 0.92rem; font-weight: 600; color: var(--text-primary);">
-                  ${analysis.rows.length} moment (${analysis.totalMinutes} min)
+                  ${analysis.rows.length} moment
                 </div>
                 <div class="tabular-nums" style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.15rem;">
-                  Beräknat slut ${analysis.endFormatted}
+                  ${analysis.totalMinutes} min planerat · slut ${analysis.endFormatted}
                 </div>
               </div>
             </div>
 
-            <p class="group-title">Förhandsvisning av Excel-fil (3 flikar i typsnittet Avenir)</p>
+            <p class="section-group-label">Förhandsvisning</p>
             <div class="excel-scroll-box">
               <table class="excel-preview-tbl tabular-nums">
                 <thead>
                   <tr>
-                    <th colspan="8" class="xl-top-banner" style="font-size: 14px;">
+                    <th colspan="6" class="xl-top-banner" style="font-size: 14px;">
                       ${esc(TEMPLATE_HEADER)}
                     </th>
                   </tr>
                   <tr>
                     <td colspan="2" class="xl-meta-k">Namn på sändning</td>
                     <td colspan="2" class="xl-meta-v" style="font-weight: 700;">${esc(b.title || '–')}</td>
-                    <td class="xl-meta-k">Ansvarig</td>
-                    <td colspan="3" class="xl-meta-v" style="font-weight: 700;">${esc(b.organizer || '–')}</td>
+                    <td class="xl-meta-k">Ansvarig handläggare</td>
+                    <td class="xl-meta-v" style="font-weight: 700;">${esc(organizerCellText)}</td>
                   </tr>
                   <tr>
                     <td colspan="2" class="xl-meta-k">Datum &amp; tid</td>
-                    <td colspan="2" class="xl-meta-v">${esc(`${b.date || ''} · ${b.startTime}–${b.endTime} (${planned.label})`)}</td>
-                    <td class="xl-meta-k">Plats / Studio</td>
-                    <td colspan="3" class="xl-meta-v">${esc(b.studioLocation || '–')}</td>
+                    <td colspan="4" class="xl-meta-v">${esc(dateLine || '–')}</td>
                   </tr>
                   ${
                     b.description
                       ? `<tr>
                           <td colspan="2" class="xl-meta-k">Beskrivning</td>
-                          <td colspan="6" class="xl-meta-v">${esc(b.description)}</td>
+                          <td colspan="4" class="xl-meta-v">${esc(b.description)}</td>
                         </tr>`
                       : ''
                   }
                   <tr>
-                    <th class="xl-th" style="width: 72px;">Starttid</th>
-                    <th class="xl-th" style="width: 72px;">Sluttid</th>
-                    <th class="xl-th" style="width: 88px;">Längd</th>
-                    <th class="xl-th" style="width: 112px;">Typ</th>
-                    <th class="xl-th">Moment / Rubrik</th>
+                    <th class="xl-th" style="width: 112px;">Tid</th>
+                    <th class="xl-th" style="width: 78px;">Min</th>
+                    <th class="xl-th">Programpunkt / Händelse</th>
                     <th class="xl-th">Medverkande</th>
-                    <th class="xl-th">Presentationsmaterial</th>
-                    <th class="xl-th">Extra notering</th>
+                    <th class="xl-th">Bildkälla / Material</th>
+                    <th class="xl-th">Extra notering / Regi</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${scheduleRowsHtml}
                   <tr>
-                    <th colspan="8" class="xl-top-banner" style="font-size: 12.5px;">
+                    <th colspan="6" class="xl-top-banner" style="font-size: 12.5px;">
                       MEDVERKANDE
                     </th>
                   </tr>
                   <tr>
-                    <th class="xl-th" style="width: 46px; text-align: center;">#</th>
-                    <th colspan="2" class="xl-th">Namn</th>
-                    <th colspan="2" class="xl-th">Titel</th>
-                    <th class="xl-th" style="width: 112px;">Ljud / Länk</th>
-                    <th colspan="2" class="xl-th">Kontakt / Plats</th>
+                    <th class="xl-th">Namn</th>
+                    <th class="xl-th">Titel</th>
+                    <th class="xl-th">Organisation</th>
+                    <th class="xl-th" style="width: 118px;">Medverkan</th>
+                    <th class="xl-th">E-post för möteslänk / Plats</th>
+                    <th class="xl-th">Extra notering</th>
                   </tr>
                   ${participantRowsHtml}
                 </tbody>
@@ -4131,27 +4886,24 @@
         const d = getCurrentDraft();
         if (!d) return;
         const b = d.brief;
-        const planned = computeBroadcastDuration(b.startTime, b.endTime);
         const analysis = analyzeSchedule(b, d.participants, d.events);
+        const organizerCellText = [b.organizer, b.organizerEmail].filter(Boolean).join(' · ');
 
         const rows = [
           [TEMPLATE_HEADER],
           ['Namn på sändning', b.title || ''],
           ['Datum', b.date || ''],
-          ['Sändningstid', `${b.startTime}–${b.endTime} (${planned.label})`],
-          ['Ansvarig handläggare', b.organizer || ''],
-          ['Plats / Studio', b.studioLocation || ''],
+          ['Sändningstid', `${b.startTime}–${b.endTime}`],
+          ['Ansvarig handläggare', organizerCellText],
           [],
-          ['Starttid', 'Sluttid', 'Längd (min)', 'Typ', 'Moment / Rubrik', 'Medverkande', 'Presentationsmaterial', 'Extra notering'],
+          ['Tid', 'Min', 'Programpunkt / Händelse', 'Medverkande', 'Bildkälla / Material', 'Extra notering / Regi'],
         ];
 
         analysis.rows.forEach(function (ev) {
           const isPause = ev.type === 'pause';
           rows.push([
-            ev.startFormatted,
-            ev.endFormatted,
+            `${ev.startFormatted}–${ev.endFormatted}`,
             String(ev.durationMin),
-            ev.meta.excelTag,
             ev.displayTitle,
             isPause ? '' : ev.speakers.map(function (s) { return s.name; }).join(', '),
             isPause ? '' : ev.material,
@@ -4194,53 +4946,52 @@
         try {
           const ExcelJS = await loadExcelJS();
           const b = d.brief;
-          const planned = computeBroadcastDuration(b.startTime, b.endTime);
           const analysis = analyzeSchedule(b, d.participants, d.events);
+          const organizerCellText = [b.organizer, b.organizerEmail].filter(Boolean).join(' · ') || '–';
 
           const wb = new ExcelJS.Workbook();
           wb.creator = 'Körschema Studio';
           wb.created = new Date();
 
           const borderThin = {
-            top: { style: 'thin', color: { argb: 'FFD1D1D6' } },
-            left: { style: 'thin', color: { argb: 'FFD1D1D6' } },
-            bottom: { style: 'thin', color: { argb: 'FFD1D1D6' } },
-            right: { style: 'thin', color: { argb: 'FFD1D1D6' } },
+            top: { style: 'thin', color: { argb: 'FFD2D2D7' } },
+            left: { style: 'thin', color: { argb: 'FFD2D2D7' } },
+            bottom: { style: 'thin', color: { argb: 'FFD2D2D7' } },
+            right: { style: 'thin', color: { argb: 'FFD2D2D7' } },
           };
 
           const fillHeaderDark = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D1D1F' } };
           const fillSubHeader = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2C2C2E' } };
           const fillMetaKey = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF5F5F7' } };
           const fillWhite = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
-          const fillGreen = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF059669' } };
-          const fillBlue = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0071E3' } };
+          const fillGreenPastel = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE9F6F2' } };
+          const fillBluePastel = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEBF4FC' } };
 
           const fontTitle = { name: 'Avenir', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
           const fontTh = { name: 'Avenir', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
-          const fontBadge = { name: 'Avenir', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          const fontStudioBadge = { name: 'Avenir', size: 10, bold: true, color: { argb: 'FF103D30' } };
+          const fontRemoteBadge = { name: 'Avenir', size: 10, bold: true, color: { argb: 'FF143954' } };
           const fontRegular = { name: 'Avenir', size: 11, bold: false, color: { argb: 'FF1D1D1F' } };
           const fontBold = { name: 'Avenir', size: 11, bold: true, color: { argb: 'FF1D1D1F' } };
           const fontMuted = { name: 'Avenir', size: 11, italic: true, color: { argb: 'FF6E6E73' } };
 
           // -----------------------------------------------------------------
-          // FLIK 1: KÖRSCHEMA
+          // FLIK 1: KÖRSCHEMA (6 KOLUMNER UTAN "TYP")
           // -----------------------------------------------------------------
           const ws1 = wb.addWorksheet('Körschema');
           ws1.columns = [
-            { width: 11 }, // A: Starttid / #
-            { width: 11 }, // B: Sluttid
-            { width: 13 }, // C: Längd (min)
-            { width: 15 }, // D: Typ
-            { width: 38 }, // E: Moment / Rubrik
-            { width: 28 }, // F: Medverkande
-            { width: 28 }, // G: Presentationsmaterial
-            { width: 34 }, // H: Extra notering
+            { width: 22 }, // A: Tid / Namn
+            { width: 18 }, // B: Min / Titel
+            { width: 38 }, // C: Programpunkt / Organisation
+            { width: 26 }, // D: Medverkande / Medverkan
+            { width: 30 }, // E: Bildkälla / E-post för möteslänk
+            { width: 32 }, // F: Extra notering / MIK-kanal
           ];
 
           ws1.getRow(1).height = 34;
-          ws1.mergeCells('A1:H1');
+          ws1.mergeCells('A1:F1');
           ws1.getCell('A1').value = TEMPLATE_HEADER;
-          for (let c = 1; c <= 8; c++) {
+          for (let c = 1; c <= 6; c++) {
             const cell = ws1.getCell(1, c);
             cell.fill = fillHeaderDark;
             cell.font = fontTitle;
@@ -4249,9 +5000,8 @@
           }
 
           const metaLines = [
-            ['Namn på sändning', b.title || '–', 'Ansvarig handläggare', b.organizer || '–'],
-            ['Datum', b.date || '–', 'Plats / Studio', b.studioLocation || '–'],
-            ['Sändningstid', `${b.startTime}–${b.endTime} (${planned.label})`, 'Beskrivning', b.description || '–'],
+            ['Namn på sändning', b.title || '–', 'Ansvarig handläggare', organizerCellText],
+            ['Datum & tid', `${formatSwedishDateOnly(b.date)} · ${b.startTime}–${b.endTime}`, 'Beskrivning', b.description || '–'],
           ];
 
           let r = 2;
@@ -4259,14 +5009,13 @@
             ws1.getRow(r).height = 24;
             ws1.mergeCells(r, 1, r, 2);
             ws1.mergeCells(r, 3, r, 4);
-            ws1.mergeCells(r, 6, r, 8);
 
             ws1.getCell(r, 1).value = pair[0];
             ws1.getCell(r, 3).value = pair[1];
             ws1.getCell(r, 5).value = pair[2];
             ws1.getCell(r, 6).value = pair[3];
 
-            for (let c = 1; c <= 8; c++) {
+            for (let c = 1; c <= 6; c++) {
               const cell = ws1.getCell(r, c);
               const isKey = c === 1 || c === 2 || c === 5;
               cell.fill = isKey ? fillMetaKey : fillWhite;
@@ -4282,7 +5031,7 @@
 
           const headerRowIdx = r;
           ws1.getRow(headerRowIdx).height = 28;
-          const colTitles = ['Starttid', 'Sluttid', 'Längd (min)', 'Typ', 'Moment / Rubrik', 'Medverkande', 'Presentationsmaterial', 'Extra notering'];
+          const colTitles = ['Tid', 'Min', 'Programpunkt / Händelse', 'Medverkande', 'Bildkälla / Material', 'Extra notering / Regi'];
           colTitles.forEach(function (title, idx) {
             const cell = ws1.getCell(headerRowIdx, idx + 1);
             cell.value = title;
@@ -4298,42 +5047,34 @@
           analysis.rows.forEach(function (ev) {
             ws1.getRow(r).height = 26;
             const isPause = ev.type === 'pause';
-            const rowFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: ev.meta.excelRowArgb } };
-            const badgeFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: ev.meta.excelBadgeArgb } };
+            const rowFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: ev.meta.pastelArgb } };
+            const rowFontRegular = { name: 'Avenir', size: 11, bold: false, color: { argb: ev.meta.pastelTextArgb } };
+            const rowFontBold = { name: 'Avenir', size: 11, bold: true, color: { argb: ev.meta.pastelTextArgb } };
 
-            const startExcelTime = ev.startMin / 1440;
-            const endExcelTime = ev.endMin / 1440;
-
-            const cStart = ws1.getCell(r, 1);
-            cStart.value = startExcelTime;
-            cStart.numFmt = 'hh:mm';
-
-            const cEnd = ws1.getCell(r, 2);
-            cEnd.value = endExcelTime;
-            cEnd.numFmt = 'hh:mm';
-
-            const cDur = ws1.getCell(r, 3);
-            cDur.value = { formula: `ROUND((B${r}-A${r})*1440,0)`, result: ev.durationMin };
+            ws1.getCell(r, 1).value = `${ev.startFormatted}–${ev.endFormatted}`;
+            const cDur = ws1.getCell(r, 2);
+            cDur.value = ev.durationMin;
             cDur.numFmt = '0" min"';
 
-            ws1.getCell(r, 4).value = ev.meta.excelTag;
-            ws1.getCell(r, 5).value = ev.displayTitle;
-            ws1.getCell(r, 6).value = isPause ? '' : ev.speakers.map(function (s) { return s.name; }).join(', ');
-            ws1.getCell(r, 7).value = isPause ? '' : ev.material;
-            ws1.getCell(r, 8).value = isPause ? '' : [ev.notes, ev.channelSummary].filter(Boolean).join(' · ');
+            ws1.getCell(r, 3).value = ev.displayTitle;
+            ws1.getCell(r, 4).value = isPause ? '' : ev.speakers.map(function (s) { return s.name; }).join(', ');
+            ws1.getCell(r, 5).value = isPause ? '' : ev.material;
+            ws1.getCell(r, 6).value = isPause ? '' : [ev.notes, ev.channelSummary].filter(Boolean).join(' · ');
 
-            for (let c = 1; c <= 8; c++) {
+            for (let c = 1; c <= 6; c++) {
               const cell = ws1.getCell(r, c);
-              cell.border = borderThin;
-              if (c === 4) {
-                cell.fill = badgeFill;
-                cell.font = fontBadge;
-                cell.alignment = { vertical: 'middle', horizontal: 'center' };
-              } else {
-                cell.fill = rowFill;
-                cell.font = c === 1 || c === 5 ? fontBold : fontRegular;
-                cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
-              }
+              cell.fill = rowFill;
+              cell.font = c === 1 || c === 3 ? rowFontBold : rowFontRegular;
+              cell.border = {
+                top: { style: 'thin', color: { argb: 'FFD2D2D7' } },
+                left:
+                  c === 1
+                    ? { style: 'medium', color: { argb: ev.meta.accentArgb } }
+                    : { style: 'thin', color: { argb: 'FFD2D2D7' } },
+                bottom: { style: 'thin', color: { argb: 'FFD2D2D7' } },
+                right: { style: 'thin', color: { argb: 'FFD2D2D7' } },
+              };
+              cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
             }
             r += 1;
           });
@@ -4341,11 +5082,11 @@
           if (analysis.rows.length > 0) {
             const lastEventRow = r - 1;
             ws1.getRow(r).height = 24;
-            ws1.getCell(r, 2).value = 'Totalt';
-            const sumCell = ws1.getCell(r, 3);
-            sumCell.value = { formula: `SUM(C${firstEventRow}:C${lastEventRow})`, result: analysis.totalMinutes };
+            ws1.getCell(r, 1).value = 'Totalt';
+            const sumCell = ws1.getCell(r, 2);
+            sumCell.value = { formula: `SUM(B${firstEventRow}:B${lastEventRow})`, result: analysis.totalMinutes };
             sumCell.numFmt = '0" min"';
-            for (let c = 1; c <= 8; c++) {
+            for (let c = 1; c <= 6; c++) {
               const cell = ws1.getCell(r, c);
               cell.fill = fillMetaKey;
               cell.font = fontBold;
@@ -4358,11 +5099,11 @@
           ws1.getRow(r).height = 12;
           r += 1;
 
-          // Sektion: MEDVERKANDE (dynamisk utan tomma rader)
+          // Sektion: MEDVERKANDE (dynamisk utan tomma utfyllnadsrader)
           ws1.getRow(r).height = 28;
-          ws1.mergeCells(r, 1, r, 8);
+          ws1.mergeCells(r, 1, r, 6);
           ws1.getCell(r, 1).value = 'MEDVERKANDE';
-          for (let c = 1; c <= 8; c++) {
+          for (let c = 1; c <= 6; c++) {
             const cell = ws1.getCell(r, c);
             cell.fill = fillHeaderDark;
             cell.font = fontTh;
@@ -4372,28 +5113,26 @@
           r += 1;
 
           ws1.getRow(r).height = 26;
-          ws1.mergeCells(r, 2, r, 3);
-          ws1.mergeCells(r, 4, r, 5);
-          ws1.mergeCells(r, 7, r, 8);
-          ws1.getCell(r, 1).value = '#';
-          ws1.getCell(r, 2).value = 'Namn';
-          ws1.getCell(r, 4).value = 'Titel';
-          ws1.getCell(r, 6).value = 'Ljud / Länk';
-          ws1.getCell(r, 7).value = 'Kontakt / Plats';
-          for (let c = 1; c <= 8; c++) {
+          ws1.getCell(r, 1).value = 'Namn';
+          ws1.getCell(r, 2).value = 'Titel';
+          ws1.getCell(r, 3).value = 'Organisation';
+          ws1.getCell(r, 4).value = 'Medverkan';
+          ws1.getCell(r, 5).value = 'E-post för möteslänk / Plats';
+          ws1.getCell(r, 6).value = 'Extra notering';
+          for (let c = 1; c <= 6; c++) {
             const cell = ws1.getCell(r, c);
             cell.fill = fillSubHeader;
             cell.font = fontTh;
             cell.border = borderThin;
-            cell.alignment = { vertical: 'middle', horizontal: c === 1 || c === 6 ? 'center' : 'left' };
+            cell.alignment = { vertical: 'middle', horizontal: c === 4 ? 'center' : 'left' };
           }
           r += 1;
 
           if (analysis.enrichedParticipants.length === 0) {
             ws1.getRow(r).height = 24;
-            ws1.mergeCells(r, 1, r, 8);
+            ws1.mergeCells(r, 1, r, 6);
             ws1.getCell(r, 1).value = 'Inga medverkande tillagda';
-            for (let c = 1; c <= 8; c++) {
+            for (let c = 1; c <= 6; c++) {
               const cell = ws1.getCell(r, c);
               cell.fill = fillWhite;
               cell.font = fontMuted;
@@ -4401,29 +5140,28 @@
               cell.alignment = { vertical: 'middle', horizontal: 'left' };
             }
           } else {
-            analysis.enrichedParticipants.forEach(function (p, idx) {
+            analysis.enrichedParticipants.forEach(function (p) {
               ws1.getRow(r).height = 24;
-              ws1.mergeCells(r, 2, r, 3);
-              ws1.mergeCells(r, 4, r, 5);
-              ws1.mergeCells(r, 7, r, 8);
               const isRemote = p.mode === 'remote';
-              ws1.getCell(r, 1).value = idx + 1;
-              ws1.getCell(r, 2).value = p.name;
-              ws1.getCell(r, 4).value = p.title || '–';
+              const locationOrLink = isRemote ? p.email || '–' : 'I studio';
+              ws1.getCell(r, 1).value = p.name;
+              ws1.getCell(r, 2).value = p.title || '–';
+              ws1.getCell(r, 3).value = p.organization || '–';
+              ws1.getCell(r, 4).value = isRemote ? 'På distans' : 'På plats';
+              ws1.getCell(r, 5).value = locationOrLink;
               ws1.getCell(r, 6).value = p.channel;
-              ws1.getCell(r, 7).value = isRemote ? p.mobile || '–' : 'På plats';
 
-              for (let c = 1; c <= 8; c++) {
+              for (let c = 1; c <= 6; c++) {
                 const cell = ws1.getCell(r, c);
                 cell.border = borderThin;
-                if (c === 6) {
-                  cell.fill = isRemote ? fillBlue : fillGreen;
-                  cell.font = fontBadge;
+                if (c === 4) {
+                  cell.fill = isRemote ? fillBluePastel : fillGreenPastel;
+                  cell.font = isRemote ? fontRemoteBadge : fontStudioBadge;
                   cell.alignment = { vertical: 'middle', horizontal: 'center' };
                 } else {
                   cell.fill = fillWhite;
-                  cell.font = c === 1 || c === 2 ? fontBold : fontRegular;
-                  cell.alignment = { vertical: 'middle', horizontal: c === 1 ? 'center' : 'left', wrapText: true };
+                  cell.font = c === 1 || c === 6 ? fontBold : fontRegular;
+                  cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
                 }
               }
               r += 1;
@@ -4542,7 +5280,7 @@
             ['Bakgrund och ljus', 'Välj en lugn och städad bakgrund. Ha ljuset framifrån (från ett fönster eller en lampa framför dig) och undvik starkt motljus bakom ryggen.'],
             ['Avstånd', 'Sitt på armlängds avstånd från datorn så att huvud och axlar syns tydligt i bild.'],
             ['Placering av kamera', 'Placera webbkameran i ögonhöjd, exempelvis genom att palla upp datorn på några böcker, och titta in i kameran när du talar.'],
-            ['Ljud', 'Sitt i ett tyst rum utan eko. Använd gärna trådbundet headset eller extern mikrofon och stäng av aviseringar på dator och mobil.'],
+            ['Ljud och möteslänk', 'Anslut via möteslänken i god tid i ett tyst rum utan eko. Använd gärna trådbundet headset eller extern mikrofon och stäng av aviseringar.'],
             ['Kläder', 'Välj enfärgade kläder i lugna toner och undvik smårutiga eller smårandiga mönster som kan flimra i kameran.'],
           ];
 
@@ -4558,7 +5296,7 @@
             cA.font = fontBold;
             cB.font = fontRegular;
             cA.border = borderThin;
-            cB.border = borderThin;
+            cA.border = borderThin;
             cA.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
             cB.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
           });
