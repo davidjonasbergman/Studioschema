@@ -23,10 +23,10 @@
       --text-secondary: #6E6E73;
       --text-tertiary: #86868B;
 
-      --accent: #007AFF;
-      --accent-hover: #0066D6;
-      --accent-soft: rgba(0, 122, 255, 0.1);
-      --accent-ring: rgba(0, 122, 255, 0.24);
+      --accent: #1D1D1F;
+      --accent-hover: #323236;
+      --accent-soft: rgba(29, 29, 31, 0.08);
+      --accent-ring: rgba(29, 29, 31, 0.16);
 
       --danger: #FF3B30;
       --danger-soft: rgba(255, 59, 48, 0.09);
@@ -310,7 +310,7 @@
     }
 
     /* =====================================================================
-       LAYOUT-CONTAINERS, KORT & KNAPPAR
+       LAYOUT-CONTAINERS, KORT & APPLE-ESQUE KNAPPAR
        ===================================================================== */
     .main-viewport {
       padding: 1.65rem 1.25rem 4.5rem;
@@ -400,31 +400,39 @@
     }
 
     .btn {
-      border: none;
+      border: 1px solid transparent;
       border-radius: 999px;
-      padding: 0.54rem 1.1rem;
+      padding: 0.56rem 1.2rem;
       font-size: 0.86rem;
       font-weight: 600;
+      letter-spacing: -0.01em;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.4rem;
-      transition: transform 140ms var(--spring-snappy), background-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+      gap: 0.42rem;
+      user-select: none;
+      transition:
+        transform 180ms var(--spring-bounce),
+        background-color 180ms ease,
+        box-shadow 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease,
+        opacity 180ms ease;
     }
 
     .btn:active:not(:disabled) {
-      transform: scale(0.96);
+      transform: scale(0.955);
     }
 
     .btn:disabled {
-      opacity: 0.42;
+      opacity: 0.4;
       cursor: not-allowed;
     }
 
     .btn-sm {
-      padding: 0.38rem 0.85rem;
-      font-size: 0.8rem;
+      padding: 0.4rem 0.92rem;
+      font-size: 0.81rem;
     }
 
     .btn-icon-sq {
@@ -436,31 +444,43 @@
     }
 
     .btn-primary {
-      background: var(--accent);
+      background: linear-gradient(180deg, #2E2E32 0%, #1D1D1F 100%);
       color: #FFFFFF;
-      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.25);
+      border-color: rgba(0, 0, 0, 0.25);
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.1),
+        0 3px 10px rgba(0, 0, 0, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.32);
+      background: linear-gradient(180deg, #3A3A3F 0%, #262629 100%);
+      box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.12),
+        0 6px 16px rgba(0, 0, 0, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transform: translateY(-0.5px);
     }
 
     .btn-primary.is-exported {
-      background: var(--success);
-      box-shadow: 0 2px 10px rgba(40, 167, 69, 0.28);
+      background: linear-gradient(180deg, #32B752 0%, #28A745 100%);
+      box-shadow: 0 3px 12px rgba(40, 167, 69, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
 
     .btn-secondary {
-      background: #FFFFFF;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAFAFC 100%);
       color: var(--text-primary);
-      border: 1px solid var(--border-hairline);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
     .btn-secondary:hover:not(:disabled) {
-      background: var(--bg-hover);
-      border-color: var(--border-strong);
+      background: #FFFFFF;
+      border-color: rgba(0, 0, 0, 0.18);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      transform: translateY(-0.5px);
     }
 
     .btn-ghost {
@@ -469,7 +489,7 @@
     }
 
     .btn-ghost:hover:not(:disabled) {
-      background: rgba(0, 0, 0, 0.05);
+      background: rgba(0, 0, 0, 0.055);
       color: var(--text-primary);
     }
 
@@ -551,6 +571,135 @@
     .picker-trigger.is-open {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+
+    /* Kombinerad manuell tid-input + rullväljarknapp i Apple-stil */
+    .time-combo-field {
+      width: 100%;
+      border: 1px solid var(--border-hairline);
+      border-radius: 11px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .time-combo-field:hover {
+      border-color: var(--border-strong);
+    }
+
+    .time-combo-field:focus-within,
+    .time-combo-field.is-open {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+
+    .time-manual-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      padding: 0.56rem 0.4rem 0.56rem 0.82rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .time-manual-input:focus {
+      outline: none;
+    }
+
+    .time-clock-btn {
+      width: 30px;
+      height: 30px;
+      margin-right: 0.32rem;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      padding: 0;
+      color: var(--text-tertiary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: color 140ms ease, background-color 140ms ease, transform 140ms var(--spring-snappy);
+    }
+
+    .time-clock-btn:hover {
+      color: var(--accent);
+      background: rgba(29, 29, 31, 0.08);
+    }
+
+    .time-clock-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Apple-stilad valideringsbubbla för tomma obligatoriska fält */
+    .apple-validation-tip {
+      position: absolute;
+      bottom: calc(100% + 9px);
+      left: 0.35rem;
+      z-index: 950;
+      background: rgba(29, 29, 31, 0.94);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      color: #FFFFFF;
+      border-radius: 11px;
+      padding: 0.48rem 0.78rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      white-space: nowrap;
+      pointer-events: none;
+      transform-origin: bottom left;
+      animation: validationPopIn 220ms var(--spring-snappy) both;
+    }
+
+    .apple-validation-tip::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 16px;
+      border-width: 6px;
+      border-style: solid;
+      border-color: rgba(29, 29, 31, 0.94) transparent transparent transparent;
+    }
+
+    .apple-validation-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #FF9F0A;
+      color: #1D1D1F;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .apple-input.is-invalid-pulse {
+      border-color: #FF3B30;
+      box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.16);
+      animation: appleFieldShake 300ms var(--spring-snappy);
+    }
+
+    @keyframes validationPopIn {
+      from { opacity: 0; transform: translateY(5px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes appleFieldShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      65% { transform: translateX(3px); }
     }
 
     .picker-chevron {
@@ -779,7 +928,7 @@
       cursor: not-allowed;
     }
 
-    /* Längd-popover & vita hårfina sifferkapslar (inga grå rutor) */
+    /* Längd-popover & vita hårfina sifferkapslar */
     .duration-popover {
       width: 248px;
     }
@@ -942,12 +1091,12 @@
       background: rgba(255, 255, 255, 0.92);
       border: 1px solid var(--border-hairline);
       border-radius: 16px;
-      padding: 0.65rem 0.8rem;
+      padding: 0.55rem 0.7rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 0.6rem;
+      justify-content: center;
+      gap: 0.42rem;
       box-shadow: var(--shadow-card);
     }
 
@@ -955,32 +1104,40 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: center;
       gap: 0.38rem;
     }
 
     .quick-pill {
-      border: 1px solid var(--border-hairline);
+      border: 1px solid rgba(0, 0, 0, 0.09);
       border-radius: 999px;
-      background: #FFFFFF;
-      padding: 0.34rem 0.72rem;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F9F9FB 100%);
+      padding: 0.36rem 0.78rem;
       font-size: 0.79rem;
       font-weight: 600;
+      letter-spacing: -0.01em;
       color: var(--text-primary);
       display: inline-flex;
       align-items: center;
       gap: 0.38rem;
       cursor: pointer;
-      transition: transform 140ms var(--spring-snappy), background-color 150ms ease, border-color 150ms ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition:
+        transform 180ms var(--spring-bounce),
+        background-color 150ms ease,
+        border-color 150ms ease,
+        box-shadow 150ms ease;
     }
 
     .quick-pill:hover {
-      background: var(--bg-hover);
-      border-color: var(--border-strong);
+      background: #FFFFFF;
+      border-color: rgba(29, 29, 31, 0.26);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
       transform: translateY(-1px);
     }
 
     .quick-pill:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
     }
 
     .s3-footer-time {
@@ -1010,11 +1167,11 @@
       border: 1px solid var(--border-hairline);
       border-radius: 14px;
       box-shadow: var(--shadow-card);
-      transition: box-shadow 240ms var(--spring-snappy), border-color 200ms ease, transform 220ms var(--spring-snappy);
+      transition: box-shadow 240ms var(--spring-snappy), border-color 200ms ease, transform 240ms var(--spring-snappy);
     }
 
     .timeline-card.is-expanded {
-      border-color: rgba(0, 122, 255, 0.28);
+      border-color: rgba(29, 29, 31, 0.24);
       box-shadow: var(--shadow-elevated);
     }
 
@@ -1244,7 +1401,7 @@
 
     .ppt-continue-pill:hover {
       background: var(--accent-soft);
-      border-color: rgba(0, 122, 255, 0.35);
+      border-color: rgba(29, 29, 31, 0.28);
     }
 
     .ppt-continue-pill.is-aligned {
@@ -1282,9 +1439,10 @@
     }
 
     .preview-table tbody td {
-      padding: 0.68rem 0.9rem;
+      padding: var(--preview-row-pad, 0.68rem) 0.9rem;
       border-bottom: 1px solid rgba(0, 0, 0, 0.06);
       vertical-align: middle;
+      transition: padding 220ms var(--spring-snappy);
     }
 
     .preview-table tbody tr:last-child td {
@@ -1293,7 +1451,11 @@
 
     .preview-table tbody tr[data-s4-event-row] {
       cursor: grab;
-      transition: filter 140ms ease;
+      transition: filter 140ms ease, transform 240ms var(--spring-snappy);
+    }
+
+    .preview-table tbody tr[data-s4-event-row]:active {
+      cursor: grabbing;
     }
 
     .preview-table tbody tr[data-s4-event-row]:hover {
@@ -1302,13 +1464,14 @@
 
     /* Drag-and-drop klon */
     .is-dragging-source {
-      opacity: 0.25 !important;
+      opacity: 0.16 !important;
     }
 
     .drag-floating-clone {
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.16), 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.18), 0 4px 14px rgba(0, 0, 0, 0.08) !important;
       border-radius: 14px;
       background: #FFFFFF;
+      will-change: transform;
     }
 
     /* =====================================================================
@@ -1513,6 +1676,12 @@
         { value: 'Webblänk / Demo', label: 'Webblänk / Demo' },
       ];
 
+      const ROW_DENSITY_OPTIONS = {
+        compact:  { label: 'Kompakt', padRem: '0.42rem', excelHeight: 20 },
+        normal:   { label: 'Normal',  padRem: '0.68rem', excelHeight: 25 },
+        spacious: { label: 'Luftig',  padRem: '1.05rem', excelHeight: 35 },
+      };
+
       const STEP3_DOT_STYLE = {
         segment:     { dot: '#FF9500', label: 'Programpunkt' },
         enter:       { dot: '#34C759', label: 'Går på' },
@@ -1642,6 +1811,29 @@
         return h * 3600 + m * 60;
       }
 
+      function normalizeTypedTime(raw) {
+        const cleaned = String(raw || '').trim().replace(/[.,]/g, ':');
+        if (!cleaned) return null;
+        let h = 0;
+        let m = 0;
+        if (cleaned.includes(':')) {
+          const parts = cleaned.split(':');
+          h = parseInt(parts[0], 10);
+          m = parts[1] === '' ? 0 : parseInt(parts[1], 10);
+        } else if (/^\d{1,2}$/.test(cleaned)) {
+          h = parseInt(cleaned, 10);
+          m = 0;
+        } else if (/^\d{3,4}$/.test(cleaned)) {
+          const padded = cleaned.padStart(4, '0');
+          h = parseInt(padded.slice(0, 2), 10);
+          m = parseInt(padded.slice(2, 4), 10);
+        } else {
+          return null;
+        }
+        if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
+        return `${pad2(h)}:${pad2(m)}`;
+      }
+
       function formatClockHHMM(totalSec) {
         const clamped = Math.max(0, Math.round(totalSec));
         const h = Math.floor(clamped / 3600) % 24;
@@ -1753,6 +1945,7 @@
           id: uid('draft'),
           step: 1,
           colorTheme: 'balanced',
+          rowDensity: 'normal',
           updatedAt: new Date().toISOString(),
           brief: {
             title: '',
@@ -2238,6 +2431,8 @@
         containerEl.querySelectorAll(gripSelector).forEach(function (grip) {
           grip.addEventListener('pointerdown', function (downEv) {
             if (downEv.button !== 0 && downEv.pointerType === 'mouse') return;
+            if (gripSelector === itemSelector && downEv.target.closest('button, input, a')) return;
+
             const sourceItem = grip.closest(itemSelector);
             if (!sourceItem) return;
 
@@ -2248,8 +2443,15 @@
             const startIndex = items.indexOf(sourceItem);
             if (startIndex < 0 || items.length < 2) return;
 
-            const startRect = sourceItem.getBoundingClientRect();
+            const rects = items.map(function (el) { return el.getBoundingClientRect(); });
+            const startRect = rects[startIndex];
+            const itemStride =
+              items.length > 1
+                ? Math.max(startRect.height, rects[1].top - rects[0].top)
+                : startRect.height + 8;
+
             let lastClientY = downEv.clientY;
+            let smoothTilt = 0;
             let currentTargetIndex = startIndex;
 
             const clone = sourceItem.cloneNode(true);
@@ -2262,7 +2464,8 @@
             clone.style.margin = '0';
             clone.style.zIndex = '99990';
             clone.style.pointerEvents = 'none';
-            clone.style.transform = 'scale(1.015)';
+            clone.style.transition = 'box-shadow 200ms ease';
+            clone.style.transform = 'translate3d(0, 0, 0) scale(1.018)';
             document.body.appendChild(clone);
 
             sourceItem.classList.add('is-dragging-source');
@@ -2273,22 +2476,18 @@
               } catch (_) {}
             }
 
-            const siblingHeight = startRect.height + 8;
-
             function updateVisualOrder(clientY) {
               const dy = clientY - downEv.clientY;
-              const tilt = Math.max(-1.4, Math.min(1.4, (clientY - lastClientY) * 0.14));
+              const rawTilt = Math.max(-1.3, Math.min(1.3, (clientY - lastClientY) * 0.12));
+              smoothTilt = smoothTilt * 0.65 + rawTilt * 0.35;
               lastClientY = clientY;
-              clone.style.transform = `translate3d(0, ${dy}px, 0) scale(1.015) rotate(${tilt}deg)`;
-
-              items.forEach(function (el) {
-                el.style.transition = 'none';
-              });
+              clone.style.transform = `translate3d(0, ${dy}px, 0) scale(1.018) rotate(${smoothTilt.toFixed(2)}deg)`;
 
               const restingItems = items.filter(function (el) { return el !== sourceItem; });
               let newTarget = restingItems.length;
               for (let i = 0; i < restingItems.length; i++) {
-                const r = restingItems[i].getBoundingClientRect();
+                const origIdx = items.indexOf(restingItems[i]);
+                const r = rects[origIdx];
                 const midY = r.top + r.height / 2;
                 if (clientY < midY) {
                   newTarget = i;
@@ -2296,19 +2495,20 @@
                 }
               }
 
-              currentTargetIndex = newTarget;
-
-              items.forEach(function (el, idx) {
-                if (el === sourceItem) return;
-                let shiftY = 0;
-                if (startIndex < currentTargetIndex && idx > startIndex && idx <= currentTargetIndex) {
-                  shiftY = -siblingHeight;
-                } else if (startIndex > currentTargetIndex && idx >= currentTargetIndex && idx < startIndex) {
-                  shiftY = siblingHeight;
-                }
-                el.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
-                el.style.transform = shiftY ? `translate3d(0, ${shiftY}px, 0)` : '';
-              });
+              if (newTarget !== currentTargetIndex) {
+                currentTargetIndex = newTarget;
+                items.forEach(function (el, idx) {
+                  if (el === sourceItem) return;
+                  let shiftY = 0;
+                  if (startIndex < currentTargetIndex && idx > startIndex && idx <= currentTargetIndex) {
+                    shiftY = -itemStride;
+                  } else if (startIndex > currentTargetIndex && idx >= currentTargetIndex && idx < startIndex) {
+                    shiftY = itemStride;
+                  }
+                  el.style.transition = 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)';
+                  el.style.transform = shiftY ? `translate3d(0, ${shiftY}px, 0)` : 'translate3d(0, 0, 0)';
+                });
+              }
             }
 
             function cleanupAndCommit(commit) {
@@ -2802,20 +3002,46 @@
                 </div>
 
                 <div class="picker-anchor">
-                  <label class="field-label">Starttid</label>
-                  <button type="button" id="s1-start-trigger" class="picker-trigger tabular-nums ${ui.openPopover === 'startTime' ? 'is-open' : ''}">
-                    <span>${esc(b.startTime || '09:00')}</span>
-                    <svg class="picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                  </button>
+                  <label class="field-label" for="s1-start-input">Starttid</label>
+                  <div class="time-combo-field ${ui.openPopover === 'startTime' ? 'is-open' : ''}">
+                    <input
+                      type="text"
+                      id="s1-start-input"
+                      class="time-manual-input tabular-nums"
+                      value="${esc(b.startTime || '09:00')}"
+                      placeholder="09:00"
+                      maxlength="5"
+                      aria-label="Starttid"
+                    />
+                    <button type="button" id="s1-start-trigger" class="time-clock-btn" title="Välj starttid i lista" aria-label="Öppna tidsväljare för starttid">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <polyline points="12 7 12 12 15 14"></polyline>
+                      </svg>
+                    </button>
+                  </div>
                   ${ui.openPopover === 'startTime' ? renderTimePopoverHtml('start', b.startTime || '09:00', null) : ''}
                 </div>
 
                 <div class="picker-anchor">
-                  <label class="field-label">Sluttid</label>
-                  <button type="button" id="s1-end-trigger" class="picker-trigger tabular-nums ${ui.openPopover === 'endTime' ? 'is-open' : ''}">
-                    <span>${esc(b.endTime || '10:00')}</span>
-                    <svg class="picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                  </button>
+                  <label class="field-label" for="s1-end-input">Sluttid</label>
+                  <div class="time-combo-field ${ui.openPopover === 'endTime' ? 'is-open' : ''}">
+                    <input
+                      type="text"
+                      id="s1-end-input"
+                      class="time-manual-input tabular-nums"
+                      value="${esc(b.endTime || '10:00')}"
+                      placeholder="10:00"
+                      maxlength="5"
+                      aria-label="Sluttid"
+                    />
+                    <button type="button" id="s1-end-trigger" class="time-clock-btn" title="Välj sluttid i lista" aria-label="Öppna tidsväljare för sluttid">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <polyline points="12 7 12 12 15 14"></polyline>
+                      </svg>
+                    </button>
+                  </div>
                   ${ui.openPopover === 'endTime' ? renderTimePopoverHtml('end', b.endTime || '10:00', startSec) : ''}
                 </div>
               </div>
@@ -2946,6 +3172,49 @@
             renderStep1(false);
           }
         });
+
+        const s1StartInp = document.getElementById('s1-start-input');
+        if (s1StartInp) {
+          s1StartInp.addEventListener('blur', function () {
+            const curr = getCurrentDraft();
+            if (!curr) return;
+            const parsed = normalizeTypedTime(s1StartInp.value);
+            if (parsed) {
+              curr.brief.startTime = parsed;
+              if (parseTimeToSeconds(curr.brief.endTime) <= parseTimeToSeconds(parsed)) {
+                curr.brief.endTime = formatClockHHMM(parseTimeToSeconds(parsed) + 3600);
+              }
+              persistCurrentDraft();
+            }
+            renderStep1(false);
+          });
+          s1StartInp.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              s1StartInp.blur();
+            }
+          });
+        }
+
+        const s1EndInp = document.getElementById('s1-end-input');
+        if (s1EndInp) {
+          s1EndInp.addEventListener('blur', function () {
+            const curr = getCurrentDraft();
+            if (!curr) return;
+            const parsed = normalizeTypedTime(s1EndInp.value);
+            if (parsed && parseTimeToSeconds(parsed) > parseTimeToSeconds(curr.brief.startTime)) {
+              curr.brief.endTime = parsed;
+              persistCurrentDraft();
+            }
+            renderStep1(false);
+          });
+          s1EndInp.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              s1EndInp.blur();
+            }
+          });
+        }
 
         const prevM = document.getElementById('cal-prev-month');
         if (prevM) {
@@ -3090,8 +3359,8 @@
                               ${esc(p.name)}
                             </div>
                             ${
-                              p.organization
-                                ? `<div style="font-size: 0.78rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${esc(p.organization)}</div>`
+                              p.organization || (isRemote && p.phone)
+                                ? `<div style="font-size: 0.78rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${esc([p.organization, isRemote ? p.phone : ''].filter(Boolean).join(' · '))}</div>`
                                 : ''
                             }
                           </div>
@@ -3138,9 +3407,15 @@
 
                               ${
                                 isRemote
-                                  ? `<div class="remote-email-reveal" style="flex: 1; min-width: 220px;">
-                                      <label class="field-label">E-post för sändningslänk</label>
-                                      <input type="email" class="apple-input" data-p-edit-email="${esc(p.id)}" value="${esc(p.email || '')}" placeholder="namn@organisation.se" />
+                                  ? `<div class="remote-email-reveal grid-2" style="flex: 1; min-width: 240px;">
+                                      <div>
+                                        <label class="field-label">E-post för sändningslänk</label>
+                                        <input type="email" class="apple-input" data-p-edit-email="${esc(p.id)}" value="${esc(p.email || '')}" placeholder="namn@organisation.se" />
+                                      </div>
+                                      <div>
+                                        <label class="field-label">Telefonnummer</label>
+                                        <input type="tel" class="apple-input tabular-nums" data-p-edit-phone="${esc(p.id)}" value="${esc(p.phone || '')}" placeholder="070-000 00 00" />
+                                      </div>
                                     </div>`
                                   : ''
                               }
@@ -3161,12 +3436,12 @@
               <h2 class="page-title">Medverkande</h2>
               <p class="page-subtitle">Lägg till programledare, talare och gäster samt ange om de deltar på plats eller på distans.</p>
             </div>
-
-            <form id="s2-add-form" class="surface-card" style="padding: 1.15rem; margin-bottom: 1.25rem;">
+            <form id="s2-add-form" class="surface-card" style="padding: 1.15rem; margin-bottom: 1.25rem;" novalidate>
               <div class="grid-2" style="margin-bottom: 0.85rem;">
-                <div>
+                <div style="position: relative;">
                   <label class="field-label" for="s2-new-name">Namn</label>
-                  <input type="text" id="s2-new-name" class="apple-input" placeholder="För- och efternamn" required />
+                  <div id="s2-name-validation-slot"></div>
+                  <input type="text" id="s2-new-name" class="apple-input" placeholder="För- och efternamn" />
                 </div>
                 <div>
                   <label class="field-label" for="s2-new-org">Organisation / Titel (valfritt)</label>
@@ -3183,12 +3458,29 @@
                   </div>
                 </div>
 
-                <div id="s2-new-email-wrap" class="remote-email-reveal" style="display: none; flex: 1; min-width: 210px;">
-                  <label class="field-label" for="s2-new-email">E-post för sändningslänk</label>
-                  <input type="email" id="s2-new-email" class="apple-input" placeholder="namn@organisation.se" />
+                <div id="s2-new-remote-wrap" class="remote-email-reveal grid-2" style="display: none; flex: 1; min-width: 240px;">
+                  <div>
+                    <label class="field-label" for="s2-new-email">E-post för sändningslänk</label>
+                    <input type="email" id="s2-new-email" class="apple-input" placeholder="namn@organisation.se" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="s2-new-phone">Telefonnummer</label>
+                    <input type="tel" id="s2-new-phone" class="apple-input tabular-nums" placeholder="070-000 00 00" />
+                  </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary">+ Lägg till medverkande</button>
+                <button
+                  type="submit"
+                  class="btn btn-primary"
+                  style="width: 38px; height: 38px; padding: 0; border-radius: 999px; flex-shrink: 0;"
+                  title="Lägg till medverkande"
+                  aria-label="Lägg till medverkande"
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                </button>
               </div>
             </form>
 
@@ -3209,7 +3501,7 @@
 
         let newMode = 'onsite';
         const modeGroup = document.getElementById('s2-new-mode-group');
-        const emailWrap = document.getElementById('s2-new-email-wrap');
+        const remoteWrap = document.getElementById('s2-new-remote-wrap');
 
         modeGroup.querySelectorAll('[data-new-mode]').forEach(function (btn) {
           btn.addEventListener('click', function () {
@@ -3217,7 +3509,7 @@
             modeGroup.querySelectorAll('[data-new-mode]').forEach(function (b) {
               b.classList.toggle('active', b === btn);
             });
-            emailWrap.style.display = newMode === 'remote' ? 'block' : 'none';
+            remoteWrap.style.display = newMode === 'remote' ? 'grid' : 'none';
             syncSegmentedGliders();
           });
         });
@@ -3229,8 +3521,30 @@
           const nameInp = document.getElementById('s2-new-name');
           const orgInp = document.getElementById('s2-new-org');
           const emailInp = document.getElementById('s2-new-email');
+          const phoneInp = document.getElementById('s2-new-phone');
+          const validationSlot = document.getElementById('s2-name-validation-slot');
           const name = (nameInp.value || '').trim();
-          if (!name) return;
+          if (!name) {
+            nameInp.classList.remove('is-invalid-pulse');
+            void nameInp.offsetWidth;
+            nameInp.classList.add('is-invalid-pulse');
+            nameInp.focus();
+            if (validationSlot) {
+              validationSlot.innerHTML = `
+                <div class="apple-validation-tip" role="alert">
+                  <span class="apple-validation-dot">!</span>
+                  <span>Ange namn på den medverkande</span>
+                </div>
+              `;
+            }
+            const clearValidation = function () {
+              nameInp.classList.remove('is-invalid-pulse');
+              if (validationSlot) validationSlot.innerHTML = '';
+              nameInp.removeEventListener('input', clearValidation);
+            };
+            nameInp.addEventListener('input', clearValidation);
+            return;
+          }
 
           curr.participants.push({
             id: uid('part'),
@@ -3238,6 +3552,7 @@
             organization: (orgInp.value || '').trim(),
             mode: newMode,
             email: newMode === 'remote' ? (emailInp.value || '').trim() : '',
+            phone: newMode === 'remote' ? (phoneInp.value || '').trim() : '',
             isHost: false,
           });
           persistCurrentDraft();
@@ -3301,6 +3616,17 @@
             const p = curr.participants.find(function (item) { return item.id === inp.getAttribute('data-p-edit-email'); });
             if (!p) return;
             p.email = inp.value;
+            persistCurrentDraft();
+          });
+        });
+
+        appRoot.querySelectorAll('[data-p-edit-phone]').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            const curr = getCurrentDraft();
+            if (!curr) return;
+            const p = curr.participants.find(function (item) { return item.id === inp.getAttribute('data-p-edit-phone'); });
+            if (!p) return;
+            p.phone = inp.value;
             persistCurrentDraft();
           });
         });
@@ -3434,6 +3760,7 @@
         d.events.push(newEv);
         d.events = syncSpeakerTransitions(d.events, d.participants);
         ui.justAddedEventId = newEv.id;
+        ui.expandedEventIds.clear();
         ui.expandedEventIds.add(newEv.id);
         persistCurrentDraft();
         renderStep3(false);
@@ -3858,7 +4185,7 @@
             <div id="s3-sticky-sentinel" class="sticky-sentinel"></div>
             <div id="s3-sticky-toolbar" class="s3-sticky-toolbar">
               <div class="quick-add-bar">
-                <div class="quick-add-group" style="width: 100%; justify-content: space-between;">
+                <div class="quick-add-group">
                   <button type="button" class="quick-pill" data-add-type="segment">
                     <span class="type-dot" style="background: #FF9500;"></span>
                     <span>+ Programpunkt</span>
@@ -4223,7 +4550,7 @@
       }
 
       // =====================================================================
-      // 13. STEG 4: GRANSKA, VÄLJ FÄRGSTIL & SPARA SOM EXCEL (.XLSX)
+      // 13. STEG 4: GRANSKA, VÄLJ FÄRGSTIL & RADHÖJD + SPARA SOM EXCEL (.XLSX)
       // =====================================================================
       function renderStep4(animate) {
         const d = getCurrentDraft();
@@ -4231,6 +4558,8 @@
 
         const b = d.brief;
         const themeKey = COLOR_THEMES[d.colorTheme] ? d.colorTheme : 'balanced';
+        const densityKey = ROW_DENSITY_OPTIONS[d.rowDensity] ? d.rowDensity : 'normal';
+        const density = ROW_DENSITY_OPTIONS[densityKey];
         const analysis = analyzeSchedule(b, d.participants, d.events);
         const dateLine = formatSwedishDateLine(b.date, b.startTime, b.endTime);
         const plannedText = formatDurationSummary(analysis.plannedSeconds);
@@ -4238,6 +4567,23 @@
         const scheduleDocHeading = getScheduleDocumentHeading(b);
         const animCls = getTransitionClass(animate);
         ui.navDirection = 'fade';
+
+        const densityButtonsHtml = Object.keys(ROW_DENSITY_OPTIONS)
+          .map(function (key) {
+            const opt = ROW_DENSITY_OPTIONS[key];
+            const isActive = key === densityKey;
+            return `
+              <button
+                type="button"
+                data-select-density="${key}"
+                class="theme-seg-btn ${isActive ? 'active' : ''}"
+                aria-pressed="${isActive ? 'true' : 'false'}"
+              >
+                <span>${esc(opt.label)}</span>
+              </button>
+            `;
+          })
+          .join('');
 
         const themeButtonsHtml = Object.keys(COLOR_THEMES)
           .map(function (key) {
@@ -4300,10 +4646,11 @@
                     ? `border-left: 4px solid #${HOST_HIGHLIGHT.accentHex};`
                     : '';
                   const orgText = (p.organization || '').trim() || '–';
+                  const remoteDetails = [p.email, p.phone].filter(Boolean).join(' · ');
                   const placeOrLink =
                     p.mode === 'remote'
-                      ? p.email
-                        ? `På distans · ${p.email}`
+                      ? remoteDetails
+                        ? `På distans · ${remoteDetails}`
                         : 'På distans (länk skickas)'
                       : 'På plats i studio';
 
@@ -4319,11 +4666,11 @@
                 .join('');
 
         appRoot.innerHTML = `
-          <section class="container-980 step-panel ${animCls}">
+          <section class="container-980 step-panel ${animCls}" style="--preview-row-pad: ${density.padRem};">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.4rem;">
               <div>
                 <h2 class="page-title">Granska och exportera</h2>
-                <p class="page-subtitle">Kontrollera uppgifterna, välj färgstil och spara körschemat som Excel-fil.</p>
+                <p class="page-subtitle">Kontrollera uppgifterna, välj färgstil och radhöjd och spara körschemat som Excel-fil.</p>
               </div>
               <button
                 type="button"
@@ -4343,8 +4690,13 @@
 
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem; margin-bottom: 0.6rem;">
               <p class="section-group-label" style="margin: 0 0 0 0.25rem;">KÖRSCHEMA</p>
-              <div class="apple-segmented" data-seg-group="step4-theme" role="group" aria-label="Färgstil i körschemat">
-                ${themeButtonsHtml}
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
+                <div class="apple-segmented" data-seg-group="step4-density" role="group" aria-label="Radhöjd i körschemat">
+                  ${densityButtonsHtml}
+                </div>
+                <div class="apple-segmented" data-seg-group="step4-theme" role="group" aria-label="Färgstil i körschemat">
+                  ${themeButtonsHtml}
+                </div>
               </div>
             </div>
 
@@ -4409,6 +4761,18 @@
         clearPanelTransformAfterAnimation();
         syncSegmentedGliders();
 
+        appRoot.querySelectorAll('button[data-select-density]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const curr = getCurrentDraft();
+            if (!curr) return;
+            const nextDensity = btn.getAttribute('data-select-density');
+            if (!ROW_DENSITY_OPTIONS[nextDensity]) return;
+            curr.rowDensity = nextDensity;
+            persistCurrentDraft();
+            renderStep4(false);
+          });
+        });
+
         appRoot.querySelectorAll('button[data-select-theme]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             const curr = getCurrentDraft();
@@ -4424,7 +4788,7 @@
         attachAppleDragSort({
           containerEl: document.getElementById('preview-schedule-tbody'),
           itemSelector: '[data-s4-event-row]',
-          gripSelector: '[data-s4-grip]',
+          gripSelector: '[data-s4-event-row]',
           onReorder: function (fromIdx, toIdx) {
             const curr = getCurrentDraft();
             if (!curr) return;
@@ -4503,6 +4867,8 @@
 
         const b = d.brief;
         const themeKey = COLOR_THEMES[d.colorTheme] ? d.colorTheme : 'balanced';
+        const densityKey = ROW_DENSITY_OPTIONS[d.rowDensity] ? d.rowDensity : 'normal';
+        const density = ROW_DENSITY_OPTIONS[densityKey];
         const analysis = analyzeSchedule(b, d.participants, d.events);
         const baseFilename = buildExportBaseFilename(b);
         const xlsxFileName = `${baseFilename}.xlsx`;
@@ -4558,7 +4924,7 @@
 
           analysis.events.forEach(function (ev, idx) {
             const row = ws1.getRow(5 + idx);
-            row.height = 24;
+            row.height = density.excelHeight;
             const styleObj = getEventThemeStyle(themeKey, ev.type);
             const noteColText = [ev.materialSummary, ev.notes].filter(Boolean).join(' · ');
             const vals = [
@@ -4618,7 +4984,7 @@
 
           analysis.events.forEach(function (ev, idx) {
             const row = ws2.getRow(4 + idx);
-            row.height = 24;
+            row.height = density.excelHeight;
             const audioDesc =
               ev.type === 'film'
                 ? 'Filmljud'
@@ -4651,7 +5017,7 @@
           ws3.columns = [
             { key: 'name', width: 28 },
             { key: 'org', width: 28 },
-            { key: 'place', width: 34 },
+            { key: 'place', width: 38 },
             { key: 'tech', width: 18 },
           ];
 
@@ -4674,16 +5040,17 @@
           let micIdx = 0;
           d.participants.forEach(function (p, idx) {
             const row = ws3.getRow(4 + idx);
-            row.height = 24;
+            row.height = density.excelHeight;
             let ch = 'Distans';
             if (p.mode !== 'remote') {
               micIdx += 1;
               ch = `MIK ${micIdx}`;
             }
+            const remoteDetails = [p.email, p.phone].filter(Boolean).join(' · ');
             const placeText =
               p.mode === 'remote'
-                ? p.email
-                  ? `På distans · ${p.email}`
+                ? remoteDetails
+                  ? `På distans · ${remoteDetails}`
                   : 'På distans'
                 : 'På plats i studio';
             const isHost = Boolean(p.isHost);
