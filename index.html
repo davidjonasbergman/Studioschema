@@ -4739,7 +4739,7 @@
 
         const previewRowsHtml =
           analysis.events.length === 0
-            ? `<tr><td colspan="5" style="padding: 1.5rem; text-align: center; color: var(--text-secondary);">Inga moment inlagda i körschemat ännu.</td></tr>`
+            ? `<tr><td colspan="6" style="padding: 1.5rem; text-align: center; color: var(--text-secondary);">Inga moment inlagda i körschemat ännu.</td></tr>`
             : analysis.events
                 .map(function (ev, idx) {
                   const styleObj = getEventThemeStyle(themeKey, ev.type);
@@ -4747,18 +4747,19 @@
                   const borderAccent = `#${styleObj.accentHex}`;
                   const rowTextColor = `#${styleObj.textHex}`;
                   const noteColText = [ev.materialSummary, ev.notes].filter(Boolean).join(' · ');
-                  const speakersWithMicText =
+                  const micColText =
                     ev.type === 'film'
                       ? ''
-                      : ev.speakers.map(function (s) { return `${s.name} (${s.badge})`; }).join(', ');
+                      : ev.speakers.map(function (s) { return s.badge; }).join(', ');
 
                   return `
                     <tr data-s4-event-row="${esc(ev.id)}" data-s4-grip="${idx}" style="background-color: ${rowBg};">
                       <td class="tabular-nums" style="white-space: nowrap; font-weight: 600; color: ${rowTextColor}; border-left: 4px solid ${borderAccent};">${esc(ev.timeRange)}</td>
                       <td class="tabular-nums" style="white-space: nowrap; color: ${rowTextColor};">${ev.isCue ? '' : esc(formatDurationShort(ev.durationSeconds))}</td>
                       <td style="font-weight: 700; color: ${rowTextColor};">${esc(ev.title)}</td>
-                      <td style="color: ${rowTextColor};">${esc(speakersWithMicText)}</td>
+                      <td style="color: ${rowTextColor};">${esc(ev.speakerNamesText)}</td>
                       <td style="color: ${rowTextColor};">${esc(noteColText)}</td>
+                      <td class="tabular-nums" style="white-space: nowrap; font-weight: 600; color: ${rowTextColor};">${esc(micColText)}</td>
                     </tr>
                   `;
                 })
@@ -4784,9 +4785,7 @@
                   const remoteDetails = [p.email, p.phone].filter(Boolean).join(' · ');
                   const placeOrLink =
                     p.mode === 'remote'
-                      ? remoteDetails
-                        ? `På distans · ${remoteDetails}`
-                        : 'På distans (länk skickas)'
+                      ? remoteDetails || '–'
                       : 'På plats i studio';
 
                   return `
@@ -4852,6 +4851,7 @@
                       <th>Programpunkt / Moment</th>
                       <th>Medverkande</th>
                       <th>Teknik / Anteckningar</th>
+                      <th>Mik</th>
                     </tr>
                   </thead>
                   <tbody id="preview-schedule-tbody">
@@ -5028,19 +5028,20 @@
           ws1.columns = [
             { key: 'time', width: 18 },
             { key: 'dur', width: 14 },
-            { key: 'title', width: 38 },
-            { key: 'speakers', width: 30 },
-            { key: 'notes', width: 42 },
+            { key: 'title', width: 36 },
+            { key: 'speakers', width: 26 },
+            { key: 'notes', width: 38 },
+            { key: 'mic', width: 18 },
           ];
 
-          ws1.mergeCells('A1:E1');
+          ws1.mergeCells('A1:F1');
           const cDocTitle = ws1.getCell('A1');
           cDocTitle.value = scheduleDocHeading;
           applyAvenirFont(cDocTitle, { size: 16, bold: true, colorArgb: 'FF000000' });
           cDocTitle.alignment = { vertical: 'middle', horizontal: 'left' };
           ws1.getRow(1).height = 30;
 
-          ws1.mergeCells('A2:E2');
+          ws1.mergeCells('A2:F2');
           const cDocMeta = ws1.getCell('A2');
           cDocMeta.value = `${dateLine} (${plannedText}) · Handläggare: ${organizerCellText}`;
           applyAvenirFont(cDocMeta, { size: 10, bold: false, colorArgb: 'FF4B5563' });
@@ -5049,7 +5050,7 @@
 
           const headRow1 = ws1.getRow(4);
           headRow1.height = 24;
-          ['Tid', 'Längd', 'Programpunkt / Moment', 'Medverkande', 'Teknik / Anteckningar'].forEach(function (txt, i) {
+          ['Tid', 'Längd', 'Programpunkt / Moment', 'Medverkande', 'Teknik / Anteckningar', 'Mik'].forEach(function (txt, i) {
             const c = headRow1.getCell(i + 1);
             c.value = txt;
             applyAvenirFont(c, { size: 10, bold: true, colorArgb: 'FFFFFFFF' });
@@ -5062,16 +5063,17 @@
             row.height = density.excelHeight;
             const styleObj = getEventThemeStyle(themeKey, ev.type);
             const noteColText = [ev.materialSummary, ev.notes].filter(Boolean).join(' · ');
-            const speakersWithMicText =
+            const micColText =
               ev.type === 'film'
                 ? ''
-                : ev.speakers.map(function (s) { return `${s.name} (${s.badge})`; }).join(', ');
+                : ev.speakers.map(function (s) { return s.badge; }).join(', ');
             const vals = [
               ev.timeRange,
               ev.isCue ? '' : formatDurationShort(ev.durationSeconds),
               ev.title,
-              speakersWithMicText,
+              ev.speakerNamesText,
               noteColText,
+              micColText,
             ];
 
             vals.forEach(function (val, cIdx) {
@@ -5079,7 +5081,7 @@
               c.value = val;
               applyAvenirFont(c, {
                 size: 10,
-                bold: cIdx === 0 || cIdx === 2,
+                bold: cIdx === 0 || cIdx === 2 || cIdx === 5,
                 colorArgb: styleObj.textArgb,
               });
               c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: styleObj.argb } };
@@ -5097,7 +5099,7 @@
 
           // Medverkande nedanför körschemat i Flik 1
           const partStartRowIdx = 5 + analysis.events.length + 2;
-          ws1.mergeCells(`A${partStartRowIdx}:E${partStartRowIdx}`);
+          ws1.mergeCells(`A${partStartRowIdx}:F${partStartRowIdx}`);
           const cWs1PartTitle = ws1.getCell(`A${partStartRowIdx}`);
           cWs1PartTitle.value = `Medverkande (${d.participants.length})`;
           applyAvenirFont(cWs1PartTitle, { size: 13, bold: true, colorArgb: 'FF000000' });
@@ -5106,7 +5108,7 @@
 
           const ws1PartHeadRow = ws1.getRow(partStartRowIdx + 1);
           ws1PartHeadRow.height = 22;
-          ['Namn', 'Organisation', 'Plats / Länk', 'Ljud / Teknik', 'Roll'].forEach(function (txt, i) {
+          ['Namn', 'Organisation', 'Plats / Länk', 'Ljud / Teknik', 'Roll', ''].forEach(function (txt, i) {
             const c = ws1PartHeadRow.getCell(i + 1);
             c.value = txt;
             applyAvenirFont(c, { size: 10, bold: true, colorArgb: 'FFFFFFFF' });
@@ -5126,12 +5128,10 @@
             const remoteDetails = [p.email, p.phone].filter(Boolean).join(' · ');
             const placeText =
               p.mode === 'remote'
-                ? remoteDetails
-                  ? `På distans · ${remoteDetails}`
-                  : 'På distans'
+                ? remoteDetails || '–'
                 : 'På plats i studio';
             const isHost = Boolean(p.isHost);
-            const vals = [p.name, p.organization || '–', placeText, ch, isHost ? 'Programledare' : 'Medverkande'];
+            const vals = [p.name, p.organization || '–', placeText, ch, isHost ? 'Programledare' : 'Medverkande', ''];
 
             vals.forEach(function (val, cIdx) {
               const c = row.getCell(cIdx + 1);
@@ -5245,9 +5245,7 @@
             const remoteDetails = [p.email, p.phone].filter(Boolean).join(' · ');
             const placeText =
               p.mode === 'remote'
-                ? remoteDetails
-                  ? `På distans · ${remoteDetails}`
-                  : 'På distans'
+                ? remoteDetails || '–'
                 : 'På plats i studio';
             const isHost = Boolean(p.isHost);
             const vals = [p.name, p.organization || '–', placeText, ch];
