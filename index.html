@@ -4312,17 +4312,148 @@
           });
         });
 
+        // Lättviktig in-place-uppdatering av tider i Steg 3 utan helsidomladdning
+        function refreshStep3TimesInPlace(changedEvId) {
+          const curr = getCurrentDraft();
+          if (!curr) return;
+          const analysis = analyzeSchedule(curr.brief, curr.participants, curr.events);
+
+          analysis.events.forEach(function (ev) {
+            const card = appRoot.querySelector(`[data-s3-card="${CSS.escape(ev.id)}"]`);
+            if (!card) return;
+
+            const timeEl = card.querySelector('.s3-time-col');
+            if (timeEl) {
+              timeEl.classList.toggle('is-wide', analysis.hasSecondsPrecision);
+              timeEl.textContent = ev.isCue ? '—' : ev.startClock;
+            }
+
+            if (!ev.isCue) {
+              const durBtn = card.querySelector(`[data-open-dur-pop="${CSS.escape(ev.id)}"]`);
+              if (durBtn) {
+                durBtn.textContent = formatDurationShort(ev.durationSeconds);
+              }
+            }
+
+            if (ev.id === changedEvId) {
+              card.querySelectorAll('[data-pop-preset-min]').forEach(function (pBtn) {
+                const pMin = Number(pBtn.getAttribute('data-pop-preset-min'));
+                pBtn.classList.toggle('is-active', ev.durationSeconds === pMin * 60);
+              });
+
+              const mins = Math.floor(ev.durationSeconds / 60);
+              const secs = ev.durationSeconds % 60;
+              const inlineMin = card.querySelector(`[data-edit-min="${CSS.escape(ev.id)}"]`);
+              const inlineSec = card.querySelector(`[data-edit-sec="${CSS.escape(ev.id)}"]`);
+              const popMin = card.querySelector(`[data-pop-dur-min="${CSS.escape(ev.id)}"]`);
+              const popSec = card.querySelector(`[data-pop-dur-sec="${CSS.escape(ev.id)}"]`);
+
+              if (inlineMin && document.activeElement !== inlineMin) inlineMin.value = String(mins);
+              if (inlineSec && document.activeElement !== inlineSec) inlineSec.value = String(secs);
+              if (popMin && document.activeElement !== popMin) popMin.value = String(mins);
+              if (popSec && document.activeElement !== popSec) popSec.value = String(secs);
+            }
+          });
+
+          const footerEl = appRoot.querySelector('.s3-footer-time');
+          if (footerEl) {
+            const rem = analysis.remainingSeconds;
+            footerEl.classList.remove('is-exact', 'is-over');
+            if (rem === 0) {
+              footerEl.classList.add('is-exact');
+              footerEl.textContent = `${formatDurationShort(analysis.plannedSeconds)} av ${formatDurationShort(analysis.broadcastDurationSeconds)} · Exakt sändningstid`;
+            } else if (rem < 0) {
+              footerEl.classList.add('is-over');
+              footerEl.textContent = `${formatDurationShort(analysis.plannedSeconds)} av ${formatDurationShort(analysis.broadcastDurationSeconds)} · ${formatDurationShort(Math.abs(rem))} över`;
+            } else {
+              footerEl.textContent = `${formatDurationShort(analysis.plannedSeconds)} av ${formatDurationShort(analysis.broadcastDurationSeconds)} planerat · ${formatDurationShort(Math.max(0, rem))} kvar`;
+            }
+          }
+        }
+
         appRoot.querySelectorAll('[data-pop-dur-min]').forEach(function (inp) {
           inp.addEventListener('input', function () {
             const curr = getCurrentDraft();
             if (!curr) return;
-            const ev = curr.events.find(function (item) { return item.id === inp.getAttribute('data-pop-dur-min'); });
+            const evId = inp.getAttribute('data-pop-dur-min');
+            const ev = curr.events.find(function (item) { return item.id === evId; });
             if (!ev) return;
             const m = Math.max(0, Math.floor(Number(inp.value) || 0));
             const s = (ev.durationSeconds || 0) % 60;
             ev.durationSeconds = m * 60 + s;
             persistCurrentDraft();
-            renderStep3(false);
+            refreshStep3TimesInPlace(evId);
+          });
+        });
+
+        appRoot.querySelectorAll('[data-pop-dur-sec]').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            const curr = getCurrentDraft();
+            if (!curr) return;
+            const evId = inp.getAttribute('data-pop-dur-sec');
+            const ev = curr.events.find(function (item) { return item.id === evId; });
+            if (!ev) return;
+            const m = Math.floor((ev.durationSeconds || 0) / 60);
+            const s = Math.max(0, Math.min(59, Math.floor(Number(inp.value) || 0)));
+            ev.durationSeconds = m * 60 + s;
+            persistCurrentDraft();
+            refreshStep3TimesInPlace(evId);
+          });
+        });
+
+        appRoot.querySelectorAll('[data-pop-preset-min]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const curr = getCurrentDraft();
+            if (!curr) return;
+            const evId = btn.getAttribute('data-pop-ev');
+            const ev = curr.events.find(function (item) { return item.id === evId; });
+            if (!ev) return;
+            ev.durationSeconds = Number(btn.getAttribute('data-pop-preset-min')) * 60;
+            persistCurrentDraft();
+            refreshStep3TimesInPlace(evId);
+            closeOpenPopoverAnimated();
+          });
+        });
+
+        appRoot.querySelectorAll('[data-edit-title]').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            const curr = getCurrentDraft();
+            if (!curr) return;
+            const ev = curr.events.find(function (item) { return item.id === inp.getAttribute('data-edit-title'); });
+            if (!ev) return;
+            ev.title = inp.value;
+            persistCurrentDraft();
+          });
+        });
+
+        appRoot.querySelectorAll('[data-edit-min]').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            const curr = getCurrentDraft();
+            if (!curr) return;
+            const evId = inp.getAttribute('data-edit-min');
+            const ev = curr.events.find(function (item) { return item.id === evId; });
+            if (!ev) return;
+            const m = Math.max(0, Math.floor(Number(inp.value) || 0));
+            const s = (ev.durationSeconds || 0) % 60;
+            ev.durationSeconds = m * 60 + s;
+            persistCurrentDraft();
+            refreshStep3TimesInPlace(evId);
+          });
+        });
+
+        appRoot.querySelectorAll('[data-edit-sec]').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            const curr = getCurrentDraft();
+            if (!curr) return;
+            const evId = inp.getAttribute('data-edit-sec');
+            const ev = curr.events.find(function (item) { return item.id === evId; });
+            if (!ev) return;
+            const m = Math.floor((ev.durationSeconds || 0) / 60);
+            const s = Math.max(0, Math.min(59, Math.floor(Number(inp.value) || 0)));
+            ev.durationSeconds = m * 60 + s;
+            persistCurrentDraft();
+            refreshStep3TimesInPlace(evId);
           });
         });
 
@@ -4616,13 +4747,17 @@
                   const borderAccent = `#${styleObj.accentHex}`;
                   const rowTextColor = `#${styleObj.textHex}`;
                   const noteColText = [ev.materialSummary, ev.notes].filter(Boolean).join(' · ');
+                  const speakersWithMicText =
+                    ev.type === 'film'
+                      ? ''
+                      : ev.speakers.map(function (s) { return `${s.name} (${s.badge})`; }).join(', ');
 
                   return `
                     <tr data-s4-event-row="${esc(ev.id)}" data-s4-grip="${idx}" style="background-color: ${rowBg};">
                       <td class="tabular-nums" style="white-space: nowrap; font-weight: 600; color: ${rowTextColor}; border-left: 4px solid ${borderAccent};">${esc(ev.timeRange)}</td>
                       <td class="tabular-nums" style="white-space: nowrap; color: ${rowTextColor};">${ev.isCue ? '' : esc(formatDurationShort(ev.durationSeconds))}</td>
                       <td style="font-weight: 700; color: ${rowTextColor};">${esc(ev.title)}</td>
-                      <td style="color: ${rowTextColor};">${esc(ev.speakerNamesText)}</td>
+                      <td style="color: ${rowTextColor};">${esc(speakersWithMicText)}</td>
                       <td style="color: ${rowTextColor};">${esc(noteColText)}</td>
                     </tr>
                   `;
@@ -4927,11 +5062,15 @@
             row.height = density.excelHeight;
             const styleObj = getEventThemeStyle(themeKey, ev.type);
             const noteColText = [ev.materialSummary, ev.notes].filter(Boolean).join(' · ');
+            const speakersWithMicText =
+              ev.type === 'film'
+                ? ''
+                : ev.speakers.map(function (s) { return `${s.name} (${s.badge})`; }).join(', ');
             const vals = [
               ev.timeRange,
               ev.isCue ? '' : formatDurationShort(ev.durationSeconds),
               ev.title,
-              ev.speakerNamesText,
+              speakersWithMicText,
               noteColText,
             ];
 
@@ -4949,6 +5088,63 @@
                 bottom: thinHairline,
                 left: cIdx === 0
                   ? { style: 'medium', color: { argb: styleObj.accentArgb } }
+                  : thinHairline,
+                right: thinHairline,
+              };
+              c.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+            });
+          });
+
+          // Medverkande nedanför körschemat i Flik 1
+          const partStartRowIdx = 5 + analysis.events.length + 2;
+          ws1.mergeCells(`A${partStartRowIdx}:E${partStartRowIdx}`);
+          const cWs1PartTitle = ws1.getCell(`A${partStartRowIdx}`);
+          cWs1PartTitle.value = `Medverkande (${d.participants.length})`;
+          applyAvenirFont(cWs1PartTitle, { size: 13, bold: true, colorArgb: 'FF000000' });
+          cWs1PartTitle.alignment = { vertical: 'middle', horizontal: 'left' };
+          ws1.getRow(partStartRowIdx).height = 24;
+
+          const ws1PartHeadRow = ws1.getRow(partStartRowIdx + 1);
+          ws1PartHeadRow.height = 22;
+          ['Namn', 'Organisation', 'Plats / Länk', 'Ljud / Teknik', 'Roll'].forEach(function (txt, i) {
+            const c = ws1PartHeadRow.getCell(i + 1);
+            c.value = txt;
+            applyAvenirFont(c, { size: 10, bold: true, colorArgb: 'FFFFFFFF' });
+            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D1D1F' } };
+            c.alignment = { vertical: 'middle', horizontal: 'left' };
+          });
+
+          let ws1MicIdx = 0;
+          d.participants.forEach(function (p, idx) {
+            const row = ws1.getRow(partStartRowIdx + 2 + idx);
+            row.height = density.excelHeight;
+            let ch = 'Distans';
+            if (p.mode !== 'remote') {
+              ws1MicIdx += 1;
+              ch = `MIK ${ws1MicIdx}`;
+            }
+            const remoteDetails = [p.email, p.phone].filter(Boolean).join(' · ');
+            const placeText =
+              p.mode === 'remote'
+                ? remoteDetails
+                  ? `På distans · ${remoteDetails}`
+                  : 'På distans'
+                : 'På plats i studio';
+            const isHost = Boolean(p.isHost);
+            const vals = [p.name, p.organization || '–', placeText, ch, isHost ? 'Programledare' : 'Medverkande'];
+
+            vals.forEach(function (val, cIdx) {
+              const c = row.getCell(cIdx + 1);
+              c.value = val;
+              applyAvenirFont(c, { size: 10, bold: cIdx === 0 || cIdx === 3, colorArgb: 'FF000000' });
+              if (isHost) {
+                c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: HOST_HIGHLIGHT.argb } };
+              }
+              c.border = {
+                top: thinHairline,
+                bottom: thinHairline,
+                left: isHost && cIdx === 0
+                  ? { style: 'medium', color: { argb: HOST_HIGHLIGHT.accentArgb } }
                   : thinHairline,
                 right: thinHairline,
               };
